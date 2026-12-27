@@ -26,6 +26,6 @@ python3 -m http.server 4176 --bind 127.0.0.1 --directory docs
 
 `dist/` 為來源；`docs/` 只含七個公開檔案，GitHub Pages 以 main /docs 發布。`documentation/` 是維護文件，不會部署。原版的離線 `scripts/stage.mjs` 予以保留供原始碼追溯；雲端路徑只執行 `automation/publish.mjs`，不要用舊 stage release 直接發布。
 
-`Conditional publication` 工作流程在 `PUBLICATION_ENABLED` **精確為 `true`** 時才啟用日常發布；未驗收前維持停用。手動 acceptance 只跑合成測試及重新建置目前公開檔案，完全不讀私人草稿。Verify 對 PR 只讀且沒有 secrets。
+`Conditional publication` 工作流程在 `PUBLICATION_ENABLED` **精確為 `true`** 時才啟用日常發布；通過 Secret 隔離、無草稿與費用保護驗收後啟用，狀態詳見驗證報告。手動 acceptance 只跑合成測試及重新建置目前公開檔案，完全不讀私人草稿。Verify 對 PR 只讀且沒有 secrets。
 
 正式內容發布後會出現在公開 Git 歷史。沒有歷史文章頁或歷史資料庫；公開 Git 歷史與 GitHub 的備份／保留行為不等於可刪除的私人儲存。Secret 消耗後不另存副本；舊值雖仍在單一 Secret 槽位，重複／過期檢查讓它失效，下次覆寫即可。不要把已發布資訊當成可撤回的秘密。

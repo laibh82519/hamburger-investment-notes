@@ -45,4 +45,4 @@ GitHub 連接器目前沒有設定 Actions Secrets 的工具；無法只憑一�
 
 不新增 PAT、OAuth app、Google Drive 權限、付費 API 或背景 AI。GitHub Secret 無法讀回，故新對話不能從 GitHub 還原舊草稿。若還沒確認，保持在私人 ChatGPT 對話中；正式確認後才提交單一槽位。
 
-目前尚無真實已確認草稿；驗收不能以合成測試冒充真實公開複盤。自動發布保持關閉，直到實際 Secret 提交、隔離及雲端放行皆完成驗收。
+目前尚無真實已確認草稿；驗收使用合成資料，不冒充真實公開複盤。已實際透過 GitHub Secret UI 提交未確認測試標記，雲端安全拒絕，日誌未洩漏標記；完成 GitHub 身分再驗證後，槽位已覆寫為 JSON `null`，代表沒有草稿。正式啟用狀態與無草稿雲端驗收結果以 VERIFICATION.md 為準。清空槽位也可用同樣方式覆寫 `null`，不必建立新 Secret。

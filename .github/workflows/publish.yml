@@ -48,8 +48,8 @@ jobs:
           git add -- dist/confirmed.json docs/confirmed.json
           git diff --cached --quiet || git commit -m 'Publish verified investment note'
           git push origin HEAD:main
-      - name: Request branch Pages build without uploading Actions artifacts
-        if: steps.check.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.acceptance)
+      - name: Verify public version and repair a delayed Pages build
         env:
           GH_TOKEN: ${{ github.token }}
+          FORCE_BUILD: ${{ github.event_name == 'workflow_dispatch' && inputs.acceptance }}
         run: node automation/request-build.mjs

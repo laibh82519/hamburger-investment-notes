@@ -10,7 +10,7 @@ UTC `0,25 23 * * *` 及 `25 0,2 * * *`，分別是台灣 **07:00、07:25、08:25
 
 ## 發布
 
-公開源 main /docs，白名單七個檔案；不使用 upload-artifact、upload-pages-artifact 或 Actions cache。程式將放行後公開資料同步至 dist/confirmed.json 和 docs/confirmed.json，commit 只含這兩檔，以自動短效 GITHUB_TOKEN 推送，再呼叫 Pages build API。沒有 PAT 或長效金鑰。若 API 失敗，保留上一個已部署網頁，手動 acceptance 可重新要求目前公開檔案建置；須看公開 confirmed.json／網站確認完成，不把 commit 成功當作 Pages 上線成功。
+公開源 main /docs，白名單七個檔案；不使用 upload-artifact、upload-pages-artifact 或 Actions cache。程式將放行後公開資料同步至 dist/confirmed.json 和 docs/confirmed.json，commit 只含這兩檔，以自動短效 GITHUB_TOKEN 推送，再呼叫 Pages build API。沒有 PAT 或長效金鑰。若 API 失敗，保留上一個已部署網頁，後續有限備援檢查將比較公開 confirmed.json 並重試建置；手動 acceptance 也可重新要求目前公開檔案建置；須看公開 confirmed.json／網站確認完成，不把 commit 成功當作 Pages 上線成功。
 
 既有前端配對功能保留，增加來源失敗／新來源尚未配對時顯示上一份正式複盤，避免誤套新異動。來源快照只保存那次已核准的公開異動。
 
@@ -31,6 +31,6 @@ GitHub Free 支援公開 repository 的 Pages。公開 repository 的標準 host
 - https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
 - https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
 
-不新增 Actions artifacts 或 cache，因此沒有此專案的額外儲存池計費項。GitHub 原生 branch Pages 建置可能顯示平台產生的 Pages 部署項目，並非本 workflow 自行上傳的 Actions artifact；驗收會檢查新 repo artifact API。沒有調整帳號付款設定，未使用付費 AI API。
+實測 GitHub 原生 branch Pages 建置仍產生約 62 KB、保留一天的 github-pages 部署 artifact，因此不能宣稱完全不用共用儲存。本 workflow 不另上傳 artifacts 或 cache。2026-12-27 唯讀確認帳號現有 Actions 與 Packages 預算皆為 US$0，狀態 Usage blocked；沒有新增或調整預算、付款方式或其他付費設定。零額外費用依賴此既有阻擋條件持續生效；免費儲存不足時可能停止建置，保留上一份已部署內容。若未來自行變更帳號預算，需重新驗證費用保護。未使用付費 AI API。
 
 估算啟用後 30 天最多 120 次條件檢查。每次約 0.2–1 分鐘，約 24–120 runner 分鐘，timeout 絕對上限 600 分鐘；加上有文章時原生 Pages 建置（通常每日最多一次）。以標準公開 runner 與免費 Pages 規則計算新增費用 US$0，不扣 Kronos 私人運算額度。實際使用須由運行後統計，這是規劃估算。未啟用時沒有日常發布 job 的 runner 使用。
