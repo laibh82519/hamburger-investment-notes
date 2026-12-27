@@ -1,0 +1,50 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+import {gate,inspect,validateNote,match,taipei,fetchFeed} from '../dist/check.mjs';
+
+export const reasons={disabled:'自動發布尚未啟用',no_draft:'沒有已確認草稿，保留正式內容',invalid:'草稿格式、確認狀態或必要欄位不完整',early:'尚未到台灣 07:00',expired:'草稿已過期，不會配對下一日',old:'來源尚未出現新版本',empty:'無持股淨變動',baseline:'僅首次庫存',uncertain:'異動待確認或缺股票代號',mismatch:'市場、名稱、日期、區間、代號、類型或股數不一致',duplicate:'已發布相同版本或淨變動',source_failed:'來源讀取失敗，保留上一份正式內容',approved:'核對通過',error:'未完成，保留正式內容'};
+const fingerprint=r=>JSON.stringify([r.market,r.from,r.to,r.symbol,r.kind,r.quantityChange]);
+export function decide(draft,feed,current,now=new Date()) {
+  if(!draft) return {state:'no_draft'};
+  try {
+    if(draft.confirmed!==true || draft.schemaVersion!==1) return {state:'invalid'};
+    const note=validateNote(draft);
+    if(note.rows.some(r=>!r.from || r.to>draft.publishOn)) return {state:'invalid'};
+    const result=gate(draft,feed,now);
+    if(result.state!=='approved') return {state:result.state};
+    const snapshot=inspect(feed);
+    if(snapshot.groups.some(g=>!feed.holdings?.some(h=>h.market===g.market && h.asOf===g.to))) return {state:'mismatch'};
+    if(note.rows.some(r=>!snapshot.rows.some(s=>fingerprint(s)===fingerprint(r)&&s.name===r.name))) return {state:'mismatch'};
+    if(current) {
+      // Only the current public release is retained. No private ledger or article archive.
+      if(current.sourceRelease===snapshot.releaseId) return {state:'duplicate'};
+      const seen=new Set(current.rows.map(fingerprint));
+      if(note.rows.some(r=>seen.has(fingerprint(r)))) return {state:'duplicate'};
+      if(note.rows.some(r=>current.rows.some(c=>c.market===r.market&&c.to>r.to))) return {state:'mismatch'};
+    }
+    return {state:'approved',note:{...result.note,sourceRelease:result.sourceRelease,publishedOn:taipei(now).slice(0,10),sourceSnapshot:snapshot}};
+  } catch {return {state:'invalid'};}
+}
+
+export async function execute({raw,enabled,fetcher=fetchFeed,current=null,now=new Date()}={}) {
+  if(!enabled) return {state:'disabled'};
+  // Read source on every enabled check, including when no draft exists.
+  let feed;
+  try {feed=await fetcher(); inspect(feed);} catch {return {state:'source_failed'};}
+  if(!raw) return {state:'no_draft'};
+  if(Buffer.byteLength(raw,'utf8')>47000) return {state:'invalid'};
+  try {return decide(JSON.parse(raw),feed,current,now);} catch {return {state:'invalid'};}
+}
+async function main(){
+  const current=JSON.parse(await readFile(new URL('../dist/confirmed.json',import.meta.url),'utf8'));
+  const result=await execute({raw:process.env.PENDING_NOTE,enabled:process.env.PUBLICATION_ENABLED==='true',current});
+  // Never log draft text, exceptions, remote response bodies or environment values.
+  console.log('發布狀態：'+(reasons[result.state]||reasons.error));
+  if(result.state==='approved') {
+    await writeFile(new URL('../dist/confirmed.json',import.meta.url),JSON.stringify(result.note,null,2)+'\n');
+    if(process.env.GITHUB_OUTPUT) await writeFile(process.env.GITHUB_OUTPUT,'changed=true\n',{flag:'a'});
+  }
+  if(['invalid','mismatch','uncertain','source_failed','error'].includes(result.state)) process.exitCode=1;
+}
+if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) main().catch(()=>{console.error(reasons.error);process.exitCode=1;});
