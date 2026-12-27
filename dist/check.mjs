@@ -24,7 +24,7 @@ function normalize(row) {
   required(quantity !== '0' && Object.hasOwn(directions,kind) && sign === directions[kind]);
   return {symbol,name,kind,quantityChange:(sign<0?'-':'')+quantity};
 }
-export function inspect(feed) {
+function inspectLegacy(feed) {
   required(feed?.version === 1 && Array.isArray(feed.changes) && feed.changes.length>0 && feed.changes.length<=2);
   const releaseId=text(feed.releaseId,100);
   const seen=new Set(), rows=[], groups=[];
@@ -47,9 +47,43 @@ export function inspect(feed) {
   }
   return {state:rows.length?'ready':'empty',releaseId,groups,rows};
 }
+export function inspect(feed, cycleDate=null) {
+  if(!feed?.trading) return {...inspectLegacy(feed),verifiedCycle:false};
+  const t=feed.trading;
+  required(feed.version===1 && t.schemaVersion===1 && Array.isArray(t.pendingCycles) && t.pendingCycles.length<=7);
+  required(Number.isFinite(Date.parse(t.publishedAt)));
+  const latest=t.latest;
+  required(latest?.sourceRelease===feed.releaseId && latest.complete===true && latest.changes?.length===2 && latest.markets?.length===2);
+  required(new Set(latest.changes.map(g=>g.market)).size===2 && latest.changes.every(g=>['TW','US'].includes(g.market)));
+  required(Array.isArray(feed.holdings) && feed.holdings.length===2 && new Set(feed.holdings.map(h=>h.market)).size===2);
+  required(latest.changes.every(g=>feed.holdings.some(h=>h.market===g.market && h.asOf===g.to)));
+  const ids=t.pendingCycles.map(c=>day(c.cycleDate));
+  required(ids.every((d,i)=>i===0||ids[i-1]<d));
+  const selected=t.pendingCycles[0]||latest;
+  if(cycleDate && selected.cycleDate!==cycleDate) return {state:'waiting_cycle',verifiedCycle:true};
+  required(selected.complete===true && /^[a-f0-9]{64}$/.test(selected.changeId) && Number.isFinite(Date.parse(selected.completedAt)));
+  day(selected.cycleDate);
+  required(Array.isArray(selected.markets) && selected.markets.length===2 && Array.isArray(selected.changes) && selected.changes.length===2);
+  const seen=new Set();
+  for(const m of selected.markets) {
+    required(['TW','US'].includes(m.market)&&!seen.has(m.market));seen.add(m.market);
+    const g=selected.changes.find(g=>g.market===m.market);
+    required(g && g.from===m.intervalFrom && g.to===m.intervalTo && m.snapshotDate===null && typeof m.isOpen==='boolean');
+    if(m.isOpen) required(m.sessionDate===selected.cycleDate && g.to===selected.cycleDate && ['baseline','compared'].includes(g.status) && m.dateBasis==='owner-labelled-cycle');
+    else required(m.sessionDate===null && g.status==='closed' && !g.events.length && m.dateBasis==='last-valid-closed-market');
+  }
+  const comparable=selected.changes.filter(g=>g.status!=='closed');
+  required(comparable.length>0);
+  const snapshot=inspectLegacy({...feed,changes:comparable});
+  return {...snapshot,verifiedCycle:true,complete:true,cycleDate:selected.cycleDate,changeId:selected.changeId,
+    publishedAt:t.publishedAt,completedAt:selected.completedAt,markets:selected.markets,
+    groups:selected.changes.map(({market,from,to})=>({market,from,to}))};
+}
+
 const key = row => JSON.stringify([row.market,row.to,row.symbol,row.name,row.kind,row.quantityChange]);
 export function match(note,snapshot) {
   if(snapshot.state!=='ready') return snapshot.state;
+  if(note?.cycleDate && note.cycleDate!==snapshot.cycleDate) return 'mismatch';
   if(!note) return 'waiting';
   if(note.rows.length!==snapshot.rows.length) return 'mismatch';
   const actual=new Set(snapshot.rows.map(key));
@@ -72,25 +106,30 @@ export function validateNote(input) {
     r.thought=mode==='simple' ? '' : text(row.thought);
     return r;
   });
-  return {mode,summaryBy,summary:text(input.summary),rows:clean};
+  return {mode,summaryBy,summary:text(input.summary),rows:clean,...(input.cycleDate?{cycleDate:day(input.cycleDate)}:{})};
 }
 export function gate(draft,feed,now) {
   const note=validateNote(draft);
   const date=day(draft.publishOn);
   const t=taipei(now);
-  if(t.slice(0,10)>date) return {state:'expired'};
+  if(!feed?.trading && t.slice(0,10)>date) return {state:'expired'};
   if(t<date+'T07:00') return {state:'early'};
-  const snapshot=inspect(feed);
+  const snapshot=inspect(feed, draft.cycleDate);
+  if(feed?.trading) {
+    if(!draft.cycleDate) return {state:'invalid'};
+    if(snapshot.cycleDate && (snapshot.cycleDate>=t.slice(0,10) || Date.parse(snapshot.completedAt)>now.getTime() || Date.parse(snapshot.publishedAt)>now.getTime())) return {state:'waiting_cycle'};
+    if(snapshot.publishedAt && now.getTime()-Date.parse(snapshot.publishedAt)<300000) return {state:'waiting_cycle'};
+  }
   if(snapshot.state!=='ready') return {state:snapshot.state};
-  if(snapshot.releaseId===text(draft.previousRelease,100)) return {state:'old'};
+  if(!feed?.trading && snapshot.releaseId===text(draft.previousRelease,100)) return {state:'old'};
   if(note.rows.some(row=>row.to>date)) return {state:'mismatch'};
   const state=match(note,snapshot);
   if (state!=='match') return {state};
   for (const row of note.rows) row.from=snapshot.groups.find(g=>g.market===row.market).from;
-  return {state:'approved',note,sourceRelease:snapshot.releaseId};
+  return {state:'approved',note:{...note,...(snapshot.verifiedCycle?{cycleDate:snapshot.cycleDate,sourceChangeId:snapshot.changeId}:{})},sourceRelease:snapshot.releaseId};
 }
 export async function fetchFeed(fetcher=fetch) {
-  const response=await fetcher(sourceURL,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(9000)});
+  const response=await fetcher(sourceURL+'?read='+Date.now(),{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(9000)});
   if(!response.ok) throw new Error('來源暫時無法讀取');
   return response.json();
 }

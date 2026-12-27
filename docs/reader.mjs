@@ -1,4 +1,4 @@
-import {inspect,match,validateNote,fetchFeed} from './check.mjs';
+import {inspect,match,validateNote,fetchFeed} from './check.mjs?v=cycles-1';
 const el=(tag,value='',className='')=>{
   const node=document.createElement(tag);
   node.className=className;
@@ -12,6 +12,7 @@ const messages={
   mismatch:'最新持股變化與已確認的筆記不同，本次複盤尚未更新。',
   baseline:'目前只有首次庫存紀錄，尚無前次資料可供比較。',
   uncertain:'有持股異動需要確認，暫不配對複盤。',
+  waiting_cycle:'正在等待完整且已核對的交易週期，暫無新複盤。',
   failed:'暫時無法核對慢慢自由的資料，請稍後重新整理。'
 };
 const period=g=>labels[g.market]+' '+(g.from===g.to?g.to:g.from+' 至 '+g.to);
@@ -19,9 +20,6 @@ export function render(snapshot,confirmed) {
   const state=match(confirmed,snapshot);
   const header=el('header','','heading');
   header.append(el('h2','今日操作'));
-  const details=el('div','','details');
-  if(snapshot.groups) for (const group of snapshot.groups) details.append(el('span',period(group)));
-  header.append(details);
   const elements=[header];
   const note=state==='match'?confirmed:null;
   if (!note) elements.push(el('p',messages[state],'message'));

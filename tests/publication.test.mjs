@@ -3,21 +3,33 @@ import assert from 'node:assert/strict';
 import {readFile,mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {decide,execute,reasons} from '../automation/publish.mjs';
+import {decide,execute,reasons,cycleFingerprint} from '../automation/publish.mjs';
 import {packageSite,files} from '../scripts/package.mjs';
 const date='2026-12-26'; // Taiwan Saturday, US Friday.
 const row={market:'US',from:'2026-12-24',to:'2026-12-25',symbol:'TEST',name:'合成測試',kind:'加碼',quantityChange:'0.0000000000000000001',thought:'合成想法',review:'合成複盤'};
-const draft={schemaVersion:1,confirmed:true,mode:'normal',summaryBy:'本人',summary:'合成小結',publishOn:date,previousRelease:'before',rows:[row]};
-const feed={version:1,releaseId:'after',holdings:[{market:'US',asOf:row.to}],changes:[{market:'US',from:row.from,to:row.to,status:'compared',events:[row]}]};
+const draft={cycleDate:row.to,schemaVersion:1,confirmed:true,mode:'normal',summaryBy:'本人',summary:'合成小結',publishOn:date,previousRelease:'before',rows:[row]};
+const legacyFeed={version:1,releaseId:'after',holdings:[{market:'US',asOf:row.to}],changes:[{market:'US',from:row.from,to:row.to,status:'compared',events:[row]}]};
+function withCycle(input) {
+  const f=structuredClone(input);
+  const changes=[...f.changes,...['TW','US'].filter(m=>!f.changes.some(g=>g.market===m)).map(m=>({market:m,from:row.from,to:row.from,status:'closed',events:[]}))];
+  const holdings=[...f.holdings];
+  for(const g of changes) if(g.status==='closed' && !holdings.some(h=>h.market===g.market)) holdings.push({market:g.market,asOf:g.to});
+  const rows=changes.flatMap(g=>g.events.map(r=>({...r,market:g.market,from:g.from,to:g.to,quantityChange:r.quantityChange?.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')})));
+  const latest={cycleDate:row.to,complete:true,sourceRelease:f.releaseId,completedAt:date+'T05:00:00+08:00',
+    markets:changes.map(g=>({market:g.market,sessionDate:g.status==='closed'?null:row.to,isOpen:g.status!=='closed',snapshotDate:null,intervalFrom:g.from,intervalTo:g.to,dateBasis:g.status==='closed'?'last-valid-closed-market':'owner-labelled-cycle'})),changes};
+  latest.changeId=cycleFingerprint({cycleDate:row.to,rows});
+  return {...f,holdings,changes,trading:{schemaVersion:1,publishedAt:date+'T06:00:00+08:00',latest,pendingCycles:rows.length?[latest]:[]}};
+}
+const feed=withCycle(legacyFeed);
 const now=new Date(date+'T07:00:00+08:00');
-const state=(d=draft,f=feed,c=null,n=now)=>decide(d,f,c,n).state;
+const state=(d=draft,f=feed,c=null,n=now)=>decide(d,withCycle(f),c,n).state;
 const clone=x=>structuredClone(x);
 const mutate=(x,fn)=>{x=clone(x);fn(x);return x;};
 test('正常模式與公開來源快照',()=>{const r=decide(draft,feed,null,now);assert.equal(r.state,'approved');assert.equal(r.note.sourceSnapshot.releaseId,'after');assert.ok(!('confirmed' in r.note));});
 test('簡易模式仍需真實且已確認的複盤',()=>assert.equal(state({...draft,mode:'simple',rows:[{...row,thought:''}]}),'approved'));
 test('台灣週六保留美股週五',()=>assert.equal(state(),'approved'));
-test('僅台股',()=>{const d=mutate(draft,d=>d.rows[0].market='TW');const f=mutate(feed,f=>{f.changes[0].market='TW';f.holdings[0].market='TW'});assert.equal(state(d,f),'approved')});
-test('台美股同時異動',()=>{const tw={...row,market:'TW',symbol:'2330',name:'合成台股'};assert.equal(state({...draft,rows:[row,tw]},{...feed,holdings:[...feed.holdings,{market:'TW',asOf:row.to}],changes:[...feed.changes,{market:'TW',from:row.from,to:row.to,status:'compared',events:[tw]}]}),'approved')});
+test('僅台股',()=>{const d=mutate(draft,d=>d.rows[0].market='TW');const f=mutate(legacyFeed,f=>{f.changes[0].market='TW';f.holdings[0].market='TW'});assert.equal(state(d,f),'approved')});
+test('台美股同時異動',()=>{const tw={...row,market:'TW',symbol:'2330',name:'合成台股'};assert.equal(state({...draft,rows:[row,tw]},{...legacyFeed,holdings:[...legacyFeed.holdings,{market:'TW',asOf:row.to}],changes:[...legacyFeed.changes,{market:'TW',from:row.from,to:row.to,status:'compared',events:[tw]}]}),'approved')});
 test('無草稿',()=>assert.equal(state(null),'no_draft'));
 test('未確認草稿',()=>assert.equal(state({...draft,confirmed:false}),'invalid'));
 test('缺少 schema',()=>assert.equal(state({...draft,schemaVersion:undefined}),'invalid'));
@@ -27,10 +39,10 @@ test('來源庫存日期不一致',()=>assert.equal(state(draft,{...feed,holding
 test('來源缺庫存資料',()=>assert.equal(state(draft,{...feed,holdings:[]}),'mismatch'));
 test('相同 releaseId 不重發',()=>assert.equal(state(draft,feed,decide(draft,feed,null,now).note),'duplicate'));
 test('更換 releaseId 仍不重發相同淨變動',()=>assert.equal(state(draft,{...feed,releaseId:'another'},decide(draft,feed,null,now).note),'duplicate'));
-test('禁止退回較舊市場日期',()=>assert.equal(state(draft,feed,{sourceRelease:'x',rows:[{...row,to:'2026-12-27'}]}),'mismatch'));
+test('禁止退回較舊市場日期',()=>assert.equal(state(draft,feed,{cycleDate:'2026-12-27',sourceRelease:'x',rows:[{...row,to:'2026-12-27'}]}),'mismatch'));
 test('07:00 前禁止',()=>assert.equal(state(draft,feed,null,new Date(date+'T06:59:59+08:00')),'early'));
-test('隔天草稿過期',()=>assert.equal(state(draft,feed,null,new Date('2026-12-27T07:00:00+08:00')),'expired'));
-test('延遲來源先等待，後放行',()=>{assert.equal(state(draft,{...feed,releaseId:'before'}),'old');assert.equal(state(),'approved')});
+test('已確認同一週期草稿可延遲補發，歸屬不變',()=>assert.equal(state(draft,feed,null,new Date('2026-12-27T07:00:00+08:00')),'approved'));
+test('延遲來源先等待，後放行',()=>{assert.equal(decide(draft,{...legacyFeed,releaseId:'before'},null,now).state,'unverified_cycle');assert.equal(state(),'approved')});
 test('無異動與休市不強制發布',()=>assert.equal(state(draft,mutate(feed,f=>f.changes[0].events=[])),'empty'));
 test('來源更新失敗保留正式檔',async()=>{const before=await readFile('dist/confirmed.json','utf8');const r=await execute({enabled:true,raw:JSON.stringify(draft),fetcher:async()=>{throw Error('PRIVATE_CANARY')}});assert.equal(r.state,'source_failed');assert.equal(await readFile('dist/confirmed.json','utf8'),before);assert.ok(!JSON.stringify(r).includes('PRIVATE_CANARY'))});
 test('未啟用不讀草稿與來源',async()=>assert.deepEqual(await execute({enabled:false,raw:'PRIVATE_CANARY',fetcher:()=>{throw Error()}}),{state:'disabled'}));

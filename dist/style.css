@@ -61,3 +61,5 @@ footer {font-size:.9rem;color:#5d654e;padding:0 0 2.5rem;flex-wrap:wrap}
 .author {font-family:system-ui,sans-serif;margin-left:1rem;font-weight:500}
 dd:empty {min-height:1.8em}
 .trade h3,dd,.summary p {overflow-wrap:anywhere}
+
+.footer-left{display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem 1rem}

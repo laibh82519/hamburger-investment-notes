@@ -34,3 +34,7 @@ GitHub Free 支援公開 repository 的 Pages。公開 repository 的標準 host
 實測 GitHub 原生 branch Pages 建置仍產生約 62 KB、保留一天的 github-pages 部署 artifact，因此不能宣稱完全不用共用儲存。本 workflow 不另上傳 artifacts 或 cache。2026-12-27 唯讀確認帳號現有 Actions 與 Packages 預算皆為 US$0，狀態 Usage blocked；沒有新增或調整預算、付款方式或其他付費設定。零額外費用依賴此既有阻擋條件持續生效；免費儲存不足時可能停止建置，保留上一份已部署內容。若未來自行變更帳號預算，需重新驗證費用保護。未使用付費 AI API。
 
 估算啟用後 30 天最多 120 次條件檢查。每次約 0.2–1 分鐘，約 24–120 runner 分鐘，timeout 絕對上限 600 分鐘；加上有文章時原生 Pages 建置（通常每日最多一次）。以標準公開 runner 與免費 Pages 規則計算新增費用 US$0，不扣 Kronos 私人運算額度。實際使用須由運行後統計，這是規劃估算。未啟用時沒有日常發布 job 的 runner 使用。
+
+## 聯合修正
+
+本次後續規則以 JOINT_CYCLE_AUDIT.md 為準：保留四次時間，來源不完整就等待；已確認草稿跨日補發不因原 publishOn 過期，但始終限原 cycleDate。舊版「隔天不得補發」敘述已取代。

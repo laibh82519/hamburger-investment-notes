@@ -31,3 +31,7 @@ python3 -m http.server 4176 --bind 127.0.0.1 --directory docs
 `Conditional publication` 工作流程在 `PUBLICATION_ENABLED` **精確為 `true`** 時才啟用日常發布；通過 Secret 隔離、無草稿與費用保護驗收後啟用，狀態詳見驗證報告。手動 acceptance 只跑合成測試及重新建置目前公開檔案，完全不讀私人草稿。Verify 對 PR 只讀且沒有 secrets。
 
 正式內容發布後會出現在公開 Git 歷史。沒有歷史文章頁或歷史資料庫；公開 Git 歷史與 GitHub 的備份／保留行為不等於可刪除的私人儲存。Secret 消耗後不另存副本；舊值雖仍在單一 Secret 槽位，重複／過期檢查讓它失效，下次覆寫即可。不要把已發布資訊當成可撤回的秘密。
+
+## 兩站聯合交易週期修正
+
+新正式草稿必須填 `cycleDate`；`publishOn` 改為最早發布日，延遲補發保持原週期。新來源需要完整 trading 契約，舊 JSON 僅可閱讀。完整最新規則見 [聯合稽核](documentation/JOINT_CYCLE_AUDIT.md)，優先於舊版到隔天過期的敘述。四次原排程不變；不生成文章、不讀 Drive、不呼叫 AI。

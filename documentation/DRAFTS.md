@@ -10,11 +10,12 @@ GitHub 官方提醒結構化秘密未必會完整自動遮罩；本程式不依�
 2. ChatGPT 以正常對話協助撰寫中立、批判的 AI 複盤；你審閱內容並明確確認。這段互動使用你當時的 ChatGPT／Codex 方案額度，無法保證對話本身零額度。
 3. 產生下列 JSON。`from` 是上次有效庫存日期，`to` 是本次有效庫存日期，並非自行假定成交日。`previousRelease` 是發布前已知來源 releaseId；不同市場可有不同日期。尚不清楚必要資料就不要填猜測值，等待確認。
 4. 到本 repository Settings → Secrets and variables → Actions，新建或更新 **PENDING_NOTE**。只貼進 Secret 欄位。每晚覆寫一份。
-5. 下一個 publishOn 台灣 07:00 後由雲端檢查，晚於當日仍不匹配就不發；隔天過期。
+5. 下一個 publishOn 台灣 07:00 後由雲端檢查，晚於當日仍不匹配就不發；延遲仍需匹配原 cycleDate，不會換配下一個週期。
 
 ```json
 {
   "schemaVersion": 1,
+  "cycleDate": "2026-12-28",
   "confirmed": true,
   "mode": "normal",
   "summaryBy": "本人",
@@ -46,3 +47,5 @@ GitHub 連接器目前沒有設定 Actions Secrets 的工具；無法只憑一�
 不新增 PAT、OAuth app、Google Drive 權限、付費 API 或背景 AI。GitHub Secret 無法讀回，故新對話不能從 GitHub 還原舊草稿。若還沒確認，保持在私人 ChatGPT 對話中；正式確認後才提交單一槽位。
 
 目前尚無真實已確認草稿；驗收使用合成資料，不冒充真實公開複盤。已實際透過 GitHub Secret UI 提交未確認測試標記，雲端安全拒絕，日誌未洩漏標記；完成 GitHub 身分再驗證後，槽位已覆寫為 JSON `null`，代表沒有草稿。正式啟用狀態與無草稿雲端驗收結果以 VERIFICATION.md 為準。清空槽位也可用同樣方式覆寫 `null`，不必建立新 Secret。
+
+新版週期、延遲補發及去重規則以 JOINT_CYCLE_AUDIT.md 為準。previousRelease 保留供追溯；正式放行以完整的 cycleDate、兩市場來源及持股異動指紋配對，不單憑 releaseId 改變就放行。
