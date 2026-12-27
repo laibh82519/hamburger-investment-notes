@@ -12,6 +12,8 @@
 
 草稿只存一個 GitHub Actions repository secret `PENDING_NOTE`（47,000 UTF-8 bytes 以內）。每次提交覆寫同一欄，不建私人資料庫。勿用 Issue、PR、workflow inputs、git 或前端管理頁交稿。
 
+目前已啟用每日條件式發布；待發布槽位為 `null`，沒有草稿就不刊文。
+
 完整格式與提交方式見 [草稿及安全說明](documentation/DRAFTS.md)。排程、安全界線與費用依據見 [運作說明](documentation/OPERATIONS.md)，驗收狀態見 [驗證報告](documentation/VERIFICATION.md)。
 
 ## 開發與部署
