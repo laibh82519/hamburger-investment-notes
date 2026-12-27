@@ -19,9 +19,9 @@ export function decide(draft,feed,current,now=new Date()) {
     if(!feed?.trading || !draft.cycleDate) return {state:'unverified_cycle'};
     if(!Array.isArray(feed.holdings)||feed.holdings.length!==2 || !feed.trading.latest.changes.every(g=>feed.holdings.some(h=>h.market===g.market && h.asOf===g.to))) return {state:'mismatch'};
     if(note.rows.some(r=>!r.from || r.to>draft.publishOn)) return {state:'invalid'};
-    const result=gate(draft,feed,now);
+    const result=gate(draft,feed,now,current);
     if(result.state!=='approved') return {state:result.state};
-    const snapshot=inspect(feed,draft.cycleDate);
+    const snapshot=inspect(feed,draft.cycleDate,current);
     if(cycleFingerprint(snapshot)!==snapshot.changeId) return {state:'mismatch'};
     if(note.rows.some(r=>!snapshot.rows.some(s=>fingerprint(s)===fingerprint(r)&&s.name===r.name))) return {state:'mismatch'};
     if(current) {
@@ -32,7 +32,11 @@ export function decide(draft,feed,current,now=new Date()) {
         if(current.cycleDate===snapshot.cycleDate && current.sourceChangeId===snapshot.changeId) return {state:'duplicate'};
       } else if(current.rows.some(r=>r.to>=snapshot.cycleDate)) return {state:'mismatch'};
     }
-    return {state:'approved',note:{...result.note,sourceRelease:result.sourceRelease,publishedOn:taipei(now).slice(0,10),sourceSnapshot:snapshot}};
+    const receipts=Array.isArray(current?.acknowledgedCycles)?current.acknowledgedCycles.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.cycleDate)&&/^[a-f0-9]{64}$/.test(r.changeId)):[];
+    if(current?.cycleDate && current?.sourceChangeId) receipts.push({cycleDate:current.cycleDate,changeId:current.sourceChangeId});
+    receipts.push({cycleDate:snapshot.cycleDate,changeId:snapshot.changeId});
+    const acknowledgedCycles=[...new Map(receipts.map(r=>[r.cycleDate+':'+r.changeId,r])).values()].slice(-7);
+    return {state:'approved',note:{...result.note,acknowledgedCycles,sourceRelease:result.sourceRelease,publishedOn:taipei(now).slice(0,10),sourceSnapshot:snapshot}};
   } catch {return {state:'invalid'};}
 }
 
@@ -47,7 +51,7 @@ export async function execute({raw,enabled,fetcher=fetchFeed,current=null,now=ne
     const result=decide(JSON.parse(raw),feed,current,now);
     if(result.state==='approved') {
       const fresh=await fetcher();
-      if(fresh.releaseId!==feed.releaseId || inspect(fresh,result.note.cycleDate).changeId!==result.note.sourceChangeId) return {state:'waiting_cycle'};
+      if(fresh.releaseId!==feed.releaseId || inspect(fresh,result.note.cycleDate,current).changeId!==result.note.sourceChangeId) return {state:'waiting_cycle'};
     }
     return result;
   } catch {return {state:'invalid'};}

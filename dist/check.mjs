@@ -47,19 +47,22 @@ function inspectLegacy(feed) {
   }
   return {state:rows.length?'ready':'empty',releaseId,groups,rows};
 }
-export function inspect(feed, cycleDate=null) {
+export function inspect(feed, cycleDate=null, current=null) {
   if(!feed?.trading) return {...inspectLegacy(feed),verifiedCycle:false};
   const t=feed.trading;
   required(feed.version===1 && t.schemaVersion===1 && Array.isArray(t.pendingCycles) && t.pendingCycles.length<=7);
   required(Number.isFinite(Date.parse(t.publishedAt)));
   const latest=t.latest;
+  required(JSON.stringify(latest?.changes)===JSON.stringify(feed.changes));
   required(latest?.sourceRelease===feed.releaseId && latest.complete===true && latest.changes?.length===2 && latest.markets?.length===2);
   required(new Set(latest.changes.map(g=>g.market)).size===2 && latest.changes.every(g=>['TW','US'].includes(g.market)));
   required(Array.isArray(feed.holdings) && feed.holdings.length===2 && new Set(feed.holdings.map(h=>h.market)).size===2);
   required(latest.changes.every(g=>feed.holdings.some(h=>h.market===g.market && h.asOf===g.to)));
   const ids=t.pendingCycles.map(c=>day(c.cycleDate));
   required(ids.every((d,i)=>i===0||ids[i-1]<d));
-  const selected=t.pendingCycles[0]||latest;
+  const receipts=Array.isArray(current?.acknowledgedCycles)?current.acknowledgedCycles:[];
+  const done=c=>current?.cycleDate===c.cycleDate&&current?.sourceChangeId===c.changeId || receipts.some(r=>r.cycleDate===c.cycleDate&&r.changeId===c.changeId);
+  const selected=t.pendingCycles.filter(c=>!done(c))[0]||latest;
   if(cycleDate && selected.cycleDate!==cycleDate) return {state:'waiting_cycle',verifiedCycle:true};
   required(selected.complete===true && /^[a-f0-9]{64}$/.test(selected.changeId) && Number.isFinite(Date.parse(selected.completedAt)));
   day(selected.cycleDate);
@@ -108,13 +111,13 @@ export function validateNote(input) {
   });
   return {mode,summaryBy,summary:text(input.summary),rows:clean,...(input.cycleDate?{cycleDate:day(input.cycleDate)}:{})};
 }
-export function gate(draft,feed,now) {
+export function gate(draft,feed,now,current=null) {
   const note=validateNote(draft);
   const date=day(draft.publishOn);
   const t=taipei(now);
   if(!feed?.trading && t.slice(0,10)>date) return {state:'expired'};
   if(t<date+'T07:00') return {state:'early'};
-  const snapshot=inspect(feed, draft.cycleDate);
+  const snapshot=inspect(feed, draft.cycleDate, current);
   if(feed?.trading) {
     if(!draft.cycleDate) return {state:'invalid'};
     if(snapshot.cycleDate && (snapshot.cycleDate>=t.slice(0,10) || Date.parse(snapshot.completedAt)>now.getTime() || Date.parse(snapshot.publishedAt)>now.getTime())) return {state:'waiting_cycle'};

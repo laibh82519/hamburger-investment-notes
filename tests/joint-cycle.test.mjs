@@ -18,7 +18,7 @@ test('a different cycle never substitutes for requested cycle',()=>assert.equal(
 test('source still being published safely waits',()=>{const f=clone(feed);f.trading.publishedAt='2026-12-29T06:59:00+08:00';assert.equal(decide(draft,f,null,now).state,'waiting_cycle')});
 test('partial TW or US cycle is never accepted',()=>{const f=clone(feed);f.trading.latest.changes.pop();assert.equal(decide(draft,f,null,now).state,'invalid')});
 test('exact full confirmed rows required, not just one market',()=>assert.equal(decide({...draft,rows:draft.rows.slice(0,1)},feed,null,now).state,'mismatch'));
-test('source edits cannot retain an old change fingerprint',()=>{const f=clone(feed);f.trading.latest.changes[0].events[0].quantityChange='3';const d=clone(draft);d.rows[0].quantityChange='3';assert.equal(decide(d,f,null,now).state,'mismatch')});
+test('source edits cannot retain an old change fingerprint',()=>{const f=clone(feed);f.trading.latest.changes[0].events[0].quantityChange='3';f.changes[0].events[0].quantityChange='3';f.trading.pendingCycles[0].changes[0].events[0].quantityChange='3';const d=clone(draft);d.rows[0].quantityChange='3';assert.equal(decide(d,f,null,now).state,'mismatch')});
 test('late approved draft keeps original cycle across days',()=>{const r=decide(draft,feed,null,new Date('2026-12-30T07:00:00+08:00'));assert.equal(r.state,'approved');assert.equal(r.note.cycleDate,'2026-12-28');assert.equal(r.note.publishedOn,'2026-12-30')});
 test('duplicate same cycle and changes is rejected even with different release',()=>{const n=decide(draft,feed,null,now).note;const f=clone(feed);f.releaseId='newer';f.trading.latest.sourceRelease='newer';assert.equal(decide(draft,f,n,now).state,'duplicate')});
 test('future or rollback cycle cannot replace a published note',()=>{const n={cycleDate:'2026-12-29',sourceChangeId:'x',sourceRelease:'x',rows:[]};assert.equal(decide(draft,feed,n,now).state,'mismatch')});
@@ -29,4 +29,21 @@ test('no draft performs a single read and no publishing',async()=>{let calls=0;c
 test('source cycles never enter public note via unapproved extra private fields',()=>{const d={...draft,secret:'PRIVATE_JOINT_CANARY'};assert.ok(!JSON.stringify(decide(d,feed,null,now)).includes('PRIVATE_JOINT_CANARY'))});
 test('requested header market date is removed and footer has Instagram',async()=>{
  const reader=await readFile('dist/reader.mjs','utf8');const html=await readFile('dist/index.html','utf8');assert.ok(!reader.includes("header.append(details)"));assert.match(html,/instagram\.com\/ark_hamburger_lai/);assert.match(html,/rel="noopener noreferrer"/);
+});
+
+test('a published earlier cycle cannot block the next queued cycle before journal republishes',()=>{
+ const first=decide(draft,feed,null,now).note;
+ const next=clone(feed);next.releaseId='second-release';
+ const item=clone(feed.trading.latest);item.cycleDate='2026-12-29';item.sourceRelease=next.releaseId;item.completedAt='2026-12-29T21:00:00Z';
+ for(const g of item.changes){g.from='2026-12-28';g.to='2026-12-29';}
+ for(const m of item.markets){m.sessionDate=item.cycleDate;m.intervalFrom='2026-12-28';m.intervalTo=item.cycleDate;}
+ const rows=item.changes.flatMap(g=>g.events.map(r=>({...r,market:g.market,from:g.from,to:g.to})));
+ item.changeId=cycleFingerprint({cycleDate:item.cycleDate,rows});
+ next.changes=item.changes;next.holdings.forEach(h=>h.asOf=item.cycleDate);
+ next.trading={...next.trading,publishedAt:'2026-12-30T06:00:00+08:00',latest:item,pendingCycles:[clone(feed.trading.latest),item]};
+ const d={...draft,cycleDate:item.cycleDate,publishOn:'2026-12-30',rows:rows.map(r=>({...r,thought:'合成想法',review:'已確認合成複盤'}))};
+ const later=new Date('2026-12-30T07:00:00+08:00');
+ assert.equal(decide(d,next,null,later).state,'waiting_cycle');
+ const result=decide(d,next,first,later);assert.equal(result.state,'approved');
+ assert.deepEqual(result.note.acknowledgedCycles.map(c=>c.cycleDate),['2026-12-28','2026-12-29']);
 });
