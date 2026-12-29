@@ -27,12 +27,31 @@ export function parseSlot(raw,ai=false){
   return d;
 }
 
-// Only a trusted queue-time observation could supply this proof. Job start,
-// cron time and a user-supplied timestamp are deliberately not substitutes.
+// A first-attempt run created after cutoff cannot have queued before cutoff.
+// This is a lower bound, not a Secret timestamp. Never trust a time in a draft.
+export async function scheduledProof(env,fetcher=fetch){
+  const repo='laibh82519/hamburger-investment-notes';
+  const id=env.GITHUB_RUN_ID;
+  if(env.GITHUB_REPOSITORY!==repo || env.GITHUB_REF!=='refs/heads/main' ||
+     env.GITHUB_EVENT_NAME!=='schedule' || env.GITHUB_RUN_ATTEMPT!=='1' ||
+     !/^\d+$/.test(id) || !/^[a-f0-9]{40}$/.test(env.GITHUB_SHA)) return null;
+  try {
+    const response=await fetcher('https://api.github.com/repos/'+repo+'/actions/runs/'+id,
+      {redirect:'error',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(9000)});
+    if(!response.ok) return null;
+    const run=await response.json();
+    if(String(run.id)!==id || run.run_attempt!==1 || run.event!=='schedule' ||
+       run.path!=='.github/workflows/publish.yml' || run.head_branch!=='main' ||
+       run.head_sha!==env.GITHUB_SHA || run.repository?.full_name!==repo ||
+       !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(run.created_at)) return null;
+    return {verified:true,attempt:1,createdMs:Date.parse(run.created_at)};
+  } catch {return null;}
+}
+
 function eligible(proof,now){
-  if(proof?.verified!==true || proof.attempt!==1 || !Number.isFinite(proof.queuedMs)) return false;
+  if(proof?.verified!==true || proof.attempt!==1 || !Number.isFinite(proof.createdMs)) return false;
   const cutoff=Date.parse(taipei(now).slice(0,10)+'T06:45:00+08:00');
-  return proof.queuedMs>cutoff && proof.queuedMs<=now.getTime();
+  return proof.createdMs>cutoff && proof.createdMs<=now.getTime();
 }
 
 export function selectSlot({raw,aiRaw,aiEnabled=false,proof,now},snapshot){

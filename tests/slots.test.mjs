@@ -1,3 +1,4 @@
+import {scheduledProof} from '../automation/slots.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -6,7 +7,7 @@ import {checkAI,execute,beforeCommit} from '../automation/publish.mjs';
 const feed=JSON.parse(await readFile('tests/fixtures/journal-cycle.json','utf8'));
 const s=inspect(feed);
 const now=new Date('2026-12-29T07:00:00+08:00');
-const proof={verified:true,attempt:1,queuedMs:now.getTime()-1000};
+const proof={verified:true,attempt:1,createdMs:now.getTime()-1000};
 const ai={schemaVersion:1,mode:'ai',summaryBy:'AI',summary:'合成摘要',cycleDate:s.cycleDate,
   sourceRelease:s.releaseId,sourceChangeId:s.changeId,publishOn:'2026-12-29',
   rows:s.rows.map(r=>({...r,review:'合成分析',thought:''}))};
@@ -38,7 +39,7 @@ test('空槽與明確無關期別可選 AI；兩槽皆空停等',async()=>{
 test('開關預設關閉，排隊在截止前或跨日、重跑、無證明均拒絕',async()=>{
   for(const options of [{aiEnabled:undefined},{aiEnabled:false},{proof:null},
     {proof:{...proof,verified:false}},{proof:{...proof,attempt:2}},
-    ...[900000,901000,86400000,-1].map(ms=>({proof:{...proof,queuedMs:now.getTime()-ms}}))])
+    ...[900000,901000,86400000,-1].map(ms=>({proof:{...proof,createdMs:now.getTime()-ms}}))])
     assert.ok(!(await run(options)).note);
 });
 test('AI 欄位及 UTF-8 大小，禁止偽裝與私密欄位',async()=>{
@@ -83,9 +84,18 @@ test('唯讀驗收區分未提供、空槽、合格及錯配，不回傳草稿',
   assert.equal(checkAI(json({...ai,sourceRelease:'old'}),feed,null,now),'mismatch');
 });
 
+const env={GITHUB_REPOSITORY:'laibh82519/hamburger-investment-notes',GITHUB_REF:'refs/heads/main',
+  GITHUB_EVENT_NAME:'schedule',GITHUB_RUN_ATTEMPT:'1',GITHUB_RUN_ID:'123',GITHUB_SHA:'a'.repeat(40)};
+const metadata={repository:{full_name:env.GITHUB_REPOSITORY},head_branch:'main',event:'schedule',
+  id:123,run_attempt:1,head_sha:env.GITHUB_SHA,path:'.github/workflows/publish.yml',created_at:'2026-12-28T22:59:00Z'};
 const mixed={...ai,rows:ai.rows.map((r,i)=>i?r:{...r,thought:'本人提供的合成想法',thoughtSource:'本人'})};
 
-test('混合草稿逐檔保留本人想法且不公開來源標記',async()=>{
+test('首跑排程核對後逐檔保留本人想法，公開結果無來源標記',async()=>{
+  const proof=await scheduledProof(env,async(url,options)=>{
+    assert.equal(url,'https://api.github.com/repos/'+env.GITHUB_REPOSITORY+'/actions/runs/123');
+    assert.equal(options.credentials,'omit');
+    return Response.json(metadata);
+  });
   const aiRaw=json(mixed);
   assert.equal(checkAI(aiRaw,feed,null,now),'draft_valid');
   const {note}=await run({proof,aiRaw});
@@ -101,5 +111,19 @@ test('未標記、空白、錯誤來源、超長文字或額外私密欄位均�
     const d=structuredClone(mixed);
     Object.assign(d.rows[0],patch);
     assert.equal((await run({aiRaw:json(d)})).state,'invalid');
+  }
+});
+test('手動、重跑、錯誤工作流程、過早建立、API 失敗都不能自動放行',async()=>{
+  const failed=async()=>{throw Error('PRIVATE_UNSELECTED')};
+  const proofs=await Promise.all([
+    scheduledProof({...env,GITHUB_EVENT_NAME:'workflow_dispatch'},async()=>Response.json(metadata)),
+    scheduledProof({...env,GITHUB_RUN_ATTEMPT:'2'},async()=>Response.json(metadata)),
+    scheduledProof(env,failed),scheduledProof(env,async()=>new Response(null,{status:403})),
+    ...[{id:456},{event:'push'},{head_sha:'b'.repeat(40)},{path:'other'},{head_branch:'other'},
+        {run_attempt:2},{repository:null},{created_at:'2026-12-28T22:45:00Z'},{created_at:null}]
+      .map(p=>scheduledProof(env,async()=>Response.json({...metadata,...p})))]);
+  for(const proof of proofs){
+    assert.equal((await run({proof})).state,'unverified_snapshot');
+    assert.equal((await run({proof,raw:json(human)})).note.mode,'simple');
   }
 });

@@ -39,6 +39,6 @@ GitHub Free 支援公開 repository 的 Pages。公開 repository 的標準 host
 
 本次後續規則以 JOINT_CYCLE_AUDIT.md 為準：保留四次時間，來源不完整就等待；已確認草稿跨日補發不因原 publishOn 過期，但始終限原 cycleDate。舊版「隔天不得補發」敘述已取代。
 
-## 第二階段本地安全開關
+## 發布安全開關
 
-PUBLICATION_ENABLED 控制發布。AI_PUBLICATION_ENABLED 預設關閉。當期人工保留、錯稿及不明格式均阻擋 AI。僅接受當日台灣 06:45 後可信排隊證明，重跑或未證實時禁止 AI。現階段只有合成測試提供證明。排隊後的人工變動無法由同次執行取得，晚稿須另行審核。Pages 落後時僅修復既有版本。
+PUBLICATION_ENABLED 控制發布。AI_PUBLICATION_ENABLED 預設關閉。當期人工保留、錯稿及不明格式均阻擋 AI。AI 僅限當日台灣 06:45 後建立的首次排程。透過 GitHub 公開 API 核對執行 ID、專案、工作流程、main 及 SHA。建立時間作為排隊時間下界，無法讀取或核對時停止 AI，人工稿仍可處理。排隊後的人工變動無法由同次執行取得，晚稿須另行審核。Pages 落後時僅修復既有版本。

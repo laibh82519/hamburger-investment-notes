@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {parseSlot,selectSlot,outsideGuide} from './slots.mjs';
+import {parseSlot,selectSlot,outsideGuide,scheduledProof} from './slots.mjs';
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -120,7 +120,6 @@ async function main(){
   const {PENDING_NOTE:raw,PENDING_NOTE_AI:aiRaw}=process.env;
   delete process.env.PENDING_NOTE;
   delete process.env.PENDING_NOTE_AI;
-  // No production proof provider yet. Never infer freshness from runner time.
   const pages=await fetch('https://laibh82519.github.io/hamburger-investment-notes/confirmed.json',
     {cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():undefined).catch(()=>undefined);
   if(process.argv[2]==='--check-ai'){
@@ -140,7 +139,9 @@ async function main(){
     console.log('waiting_pages');
     return; // The existing repair step requests a build without advancing the note.
   }
-  const result=await execute({raw,aiRaw,aiEnabled:process.env.AI_PUBLICATION_ENABLED==='true',
+  const aiEnabled=process.env.AI_PUBLICATION_ENABLED==='true';
+  const proof=aiEnabled && aiRaw && aiRaw!=='null' ? await scheduledProof(process.env) : null;
+  const result=await execute({raw,aiRaw,aiEnabled,proof,
     enabled:process.env.PUBLICATION_ENABLED==='true',current,checkMain:mainMatches});
   console.log(result.state);
   if(result.lengthWarning) console.log('length_warning');
