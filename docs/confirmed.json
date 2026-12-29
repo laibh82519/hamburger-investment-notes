@@ -1,1 +1,261 @@
-null
+{
+  "mode": "ai",
+  "summaryBy": "AI",
+  "summary": "本期沒有新增或清倉標的，主要透過既有部位調整配置。值得注意的是，台股持倉中的台灣50正2占18%，而美股前三大持倉皆有增持股數，兩邊的集中風險應一併檢視。分散的關鍵是不同部位是否會同時受同一風險影響；缺少前期比重、現金及跨市場市值，尚無法量化整體曝險變化。",
+  "rows": [
+    {
+      "market": "TW",
+      "to": "2026-12-28",
+      "symbol": "00886",
+      "name": "永豐美國科技",
+      "kind": "減碼",
+      "quantityChange": "-73",
+      "review": "減碼後仍持有這檔美國科技 ETF。由於美股帳戶仍有多檔大型科技股，這筆調整可視為檢視重疊曝險的契機，但不能單靠股數判定整體科技配置已下降。",
+      "from": "2026-12-25",
+      "thought": ""
+    },
+    {
+      "market": "US",
+      "to": "2026-12-28",
+      "symbol": "AAPL",
+      "name": "Apple Inc",
+      "kind": "加碼",
+      "quantityChange": "0.29069",
+      "review": "加碼後約占美股持倉的 2.9%，目前不是組合中的主要集中來源。相較其他大型科技股，Apple 的消費電子與服務業務有所不同，但仍會受科技股整體估值波動影響。",
+      "from": "2026-12-25",
+      "thought": ""
+    },
+    {
+      "market": "US",
+      "to": "2026-12-28",
+      "symbol": "AMZN",
+      "name": "Amazon.com Inc",
+      "kind": "減碼",
+      "quantityChange": "-0.73697",
+      "review": "股數減少約三分之二，本期異動較具實質性，剩餘部位約占美股持倉 0.4%。不過仍持有 Microsoft、Alphabet 等雲端業務相關公司，不能將這次減碼等同於退出雲端題材。",
+      "from": "2026-12-25",
+      "thought": ""
+    },
+    {
+      "market": "US",
+      "to": "2026-12-28",
+      "symbol": "AVGO",
+      "name": "Broadcom Inc",
+      "kind": "加碼",
+      "quantityChange": "0.00055",
+      "review": "本次增持幅度極小，現有部位仍偏低，對組合配置的影響不宜過度解讀。",
+      "from": "2026-12-25",
+      "thought": ""
+    },
+    {
+      "market": "US",
+      "to": "2026-12-28",
+      "symbol": "GOOGL",
+      "name": "Alphabet Inc",
+      "kind": "加碼",
+      "quantityChange": "0.3461",
+      "review": "本期增加股數，而 Alphabet 目前已是美股第二大持倉。其廣告與雲端收入來源雖不同，但與 Meta、Microsoft 的部分業務及市場風險重疊，應合併觀察，而非只看單一公司。",
+      "from": "2026-12-25",
+      "thought": ""
+    },
+    {
+      "market": "US",
+      "to": "2026-12-28",
+      "symbol": "LLY",
+      "name": "Eli Lilly & Co",
+      "kind": "加碼",
+      "quantityChange": "0.07435",
+      "review": "醫藥持倉有助於降低組合過度依賴科技產業的情形，但 Eli Lilly 本身已占美股持倉 6.4%。此次加碼值得留意單一藥廠的產品與競爭風險，而非把不同產業直接視為低風險。",
+      "from": "2026-12-25",
+      "thought": ""
+    },
+    {
+      "market": "US",
+      "to": "2026-12-28",
+      "symbol": "META",
+      "name": "Meta Platforms Inc",
+      "kind": "加碼",
+      "quantityChange": "0.13716",
+      "review": "股數較上期增加約一半，但目前只占美股持倉 1.2%，仍屬較小的部位。需區分增持幅度與實際資金占比，並留意與 Alphabet 共同承受的數位廣告市場波動。",
+      "from": "2026-12-25",
+      "thought": ""
+    },
+    {
+      "market": "US",
+      "to": "2026-12-28",
+      "symbol": "MSFT",
+      "name": "Microsoft Corp",
+      "kind": "加碼",
+      "quantityChange": "0.2149",
+      "review": "Microsoft 已是美股核心持倉之一，本次再增加股數。除了企業軟體本身的風險，雲端與 AI 投資週期也可能使它與其他科技持股同步波動，不能只按公司數量判斷分散程度。",
+      "from": "2026-12-25",
+      "thought": ""
+    },
+    {
+      "market": "US",
+      "to": "2026-12-28",
+      "symbol": "NVDA",
+      "name": "NVIDIA Corp",
+      "kind": "加碼",
+      "quantityChange": "0.71392",
+      "review": "NVIDIA 目前是美股第一大持倉，與 AMD、TSM 合計已占美股持倉 32.7%。這次加碼最值得關注的是相關產業景氣逆轉時的共同波動，而不是目前帳面損益。",
+      "from": "2026-12-25",
+      "thought": ""
+    },
+    {
+      "market": "US",
+      "to": "2026-12-28",
+      "symbol": "SPCX",
+      "name": "Space Exploration Technologies",
+      "kind": "加碼",
+      "quantityChange": "0.65308",
+      "review": "股數增加約三分之一，現有部位占美股持倉 1.6%，暫非主要集中來源。太空產業與雲端、晶片的業務性質不同，但仍須保留對成長型資產估值及資本需求風險的認識。",
+      "from": "2026-12-25",
+      "thought": ""
+    }
+  ],
+  "cycleDate": "2026-12-28",
+  "sourceChangeId": "522e92f7ed82e24db2539c646082e761b98546ce20462e8ac9fdfd4b37c2268b",
+  "acknowledgedCycles": [
+    {
+      "cycleDate": "2026-12-28",
+      "changeId": "522e92f7ed82e24db2539c646082e761b98546ce20462e8ac9fdfd4b37c2268b"
+    }
+  ],
+  "sourceRelease": "17725e7cac9141359e8ea5df6e7a014b",
+  "publishedOn": "2026-12-29",
+  "sourceSnapshot": {
+    "state": "ready",
+    "releaseId": "17725e7cac9141359e8ea5df6e7a014b",
+    "groups": [
+      {
+        "market": "TW",
+        "from": "2026-12-25",
+        "to": "2026-12-28"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-25",
+        "to": "2026-12-28"
+      }
+    ],
+    "rows": [
+      {
+        "market": "TW",
+        "from": "2026-12-25",
+        "to": "2026-12-28",
+        "symbol": "00886",
+        "name": "永豐美國科技",
+        "kind": "減碼",
+        "quantityChange": "-73"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-25",
+        "to": "2026-12-28",
+        "symbol": "AAPL",
+        "name": "Apple Inc",
+        "kind": "加碼",
+        "quantityChange": "0.29069"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-25",
+        "to": "2026-12-28",
+        "symbol": "AMZN",
+        "name": "Amazon.com Inc",
+        "kind": "減碼",
+        "quantityChange": "-0.73697"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-25",
+        "to": "2026-12-28",
+        "symbol": "AVGO",
+        "name": "Broadcom Inc",
+        "kind": "加碼",
+        "quantityChange": "0.00055"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-25",
+        "to": "2026-12-28",
+        "symbol": "GOOGL",
+        "name": "Alphabet Inc",
+        "kind": "加碼",
+        "quantityChange": "0.3461"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-25",
+        "to": "2026-12-28",
+        "symbol": "LLY",
+        "name": "Eli Lilly & Co",
+        "kind": "加碼",
+        "quantityChange": "0.07435"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-25",
+        "to": "2026-12-28",
+        "symbol": "META",
+        "name": "Meta Platforms Inc",
+        "kind": "加碼",
+        "quantityChange": "0.13716"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-25",
+        "to": "2026-12-28",
+        "symbol": "MSFT",
+        "name": "Microsoft Corp",
+        "kind": "加碼",
+        "quantityChange": "0.2149"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-25",
+        "to": "2026-12-28",
+        "symbol": "NVDA",
+        "name": "NVIDIA Corp",
+        "kind": "加碼",
+        "quantityChange": "0.71392"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-25",
+        "to": "2026-12-28",
+        "symbol": "SPCX",
+        "name": "Space Exploration Technologies",
+        "kind": "加碼",
+        "quantityChange": "0.65308"
+      }
+    ],
+    "verifiedCycle": true,
+    "complete": true,
+    "cycleDate": "2026-12-28",
+    "changeId": "522e92f7ed82e24db2539c646082e761b98546ce20462e8ac9fdfd4b37c2268b",
+    "publishedAt": "2026-12-29T01:16:10.567200+00:00",
+    "completedAt": "2026-12-28T21:00:00+00:00",
+    "markets": [
+      {
+        "market": "TW",
+        "sessionDate": "2026-12-28",
+        "isOpen": true,
+        "snapshotDate": null,
+        "intervalFrom": "2026-12-25",
+        "intervalTo": "2026-12-28",
+        "dateBasis": "owner-labelled-cycle"
+      },
+      {
+        "market": "US",
+        "sessionDate": "2026-12-28",
+        "isOpen": true,
+        "snapshotDate": null,
+        "intervalFrom": "2026-12-25",
+        "intervalTo": "2026-12-28",
+        "dateBasis": "owner-labelled-cycle"
+      }
+    ]
+  }
+}
