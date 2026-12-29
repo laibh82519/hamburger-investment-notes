@@ -2,6 +2,10 @@ name: Conditional publication
 on:
   workflow_dispatch:
     inputs:
+      approve_52466819986:
+        description: 'Owner approved 2026-12-28 only'
+        type: boolean
+        default: false
       check_ai_only:
         description: 'Validate AI slot only, without publishing or building Pages'
         type: boolean
@@ -39,6 +43,7 @@ jobs:
   publish:
     if: >-
       (github.event_name != 'workflow_dispatch' || !inputs.check_ai_only) &&
+      (!inputs.approve_52466819986 || github.run_attempt == '1') &&
       github.repository == 'laibh82519/hamburger-investment-notes' &&
       github.event.repository.private == false && github.ref == 'refs/heads/main' &&
       (vars.PUBLICATION_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.acceptance))
@@ -56,6 +61,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || !inputs.acceptance
         id: check
         env:
+          OWNER_ONCE: ${{ github.event_name == 'workflow_dispatch' && inputs.approve_52466819986 && !inputs.acceptance && github.run_attempt == '1' }}
           PUBLICATION_ENABLED: ${{ vars.PUBLICATION_ENABLED }}
           PENDING_NOTE: ${{ secrets.PENDING_NOTE }}
           AI_PUBLICATION_ENABLED: ${{ vars.AI_PUBLICATION_ENABLED }}

@@ -64,7 +64,17 @@ export async function execute({enabled,fetcher=fetchFeed,current=null,now=new Da
   if(!snapshot.verifiedCycle) return {state:'unverified_cycle'};
   if(snapshot.state!=='ready') return {state:snapshot.state};
   let choice;
-  try {choice=selectSlot({...slots,now},snapshot);} catch {return {state:'invalid'};}
+  try {
+    if(slots.ownerOnce===true){
+      const owner=parseSlot(slots.raw);
+      if(owner?.cycleDate===snapshot.cycleDate) return {state:'hold'};
+      if(current!==null || slots.aiEnabled || snapshot.cycleDate!=='2026-12-28' ||
+        snapshot.releaseId!=='17725e7cac9141359e8ea5df6e7a014b' ||
+        snapshot.changeId!=='522e92f7ed82e24db2539c646082e761b98546ce20462e8ac9fdfd4b37c2268b' ||
+        checkAI(slots.aiRaw,feed,current,now)!=='draft_valid') return {state:'mismatch'};
+      choice={draft:parseSlot(slots.aiRaw,true)};
+    } else choice=selectSlot({...slots,now},snapshot);
+  } catch {return {state:'invalid'};}
   if(!choice.draft) return choice;
   const draft=choice.draft;
   if(draft.mode==='ai' && !feed.trading.pendingCycles.some(c=>
@@ -140,7 +150,7 @@ async function main(){
     console.log('waiting_pages');
     return; // The existing repair step requests a build without advancing the note.
   }
-  const result=await execute({raw,aiRaw,aiEnabled:process.env.AI_PUBLICATION_ENABLED==='true',
+  const result=await execute({raw,aiRaw,ownerOnce:process.env.OWNER_ONCE==='true',aiEnabled:process.env.AI_PUBLICATION_ENABLED==='true',
     enabled:process.env.PUBLICATION_ENABLED==='true',current,checkMain:mainMatches});
   console.log(result.state);
   if(result.lengthWarning) console.log('length_warning');
