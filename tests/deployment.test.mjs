@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-const run=({live='null',force='false',repo='laibh82519/hamburger-investment-notes',post=201}={})=>spawnSync(process.execPath,['--input-type=module','-e',`
+import {readFileSync} from 'node:fs';
+const current=readFileSync(new URL('../dist/confirmed.json',import.meta.url),'utf8');
+const run=({live=current,force='false',repo='laibh82519/hamburger-investment-notes',post=201}={})=>spawnSync(process.execPath,['--input-type=module','-e',`
 process.env.GITHUB_REPOSITORY=${JSON.stringify(repo)};
 process.env.GITHUB_REF='refs/heads/main';process.env.FORCE_BUILD=${JSON.stringify(force)};
 globalThis.fetch=async(url,options)=>{
