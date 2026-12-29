@@ -2,6 +2,7 @@ import {taipei,validateNote} from '../dist/check.mjs';
 
 const common=['schemaVersion','mode','summaryBy','summary','publishOn','cycleDate','sourceRelease','sourceChangeId','rows'];
 const rowKeys=['market','from','to','symbol','name','kind','quantityChange','thought','review'];
+const aiRowKeys=[...rowKeys,'thoughtSource'];
 const allowed=(value,keys)=>Object.keys(value).every(k=>keys.includes(k));
 const validDay=d=>typeof d==='string' && /^\d{4}-\d\d-\d\d$/.test(d) && new Date(d).toISOString().slice(0,10)===d;
 
@@ -16,7 +17,7 @@ export function parseSlot(raw,ai=false){
      d.schemaVersion!==1 || !validDay(d.publishOn) ||
      (ai ? d.mode!=='ai' : !['normal','simple'].includes(d.mode) ||
        typeof d.confirmed!=='boolean' || typeof d.previousRelease!=='string' || !d.previousRelease.trim()) ||
-     !Array.isArray(d.rows) || d.rows.some(r=>!allowed(r,rowKeys)||!r.from))
+     !Array.isArray(d.rows) || d.rows.some(r=>!allowed(r,ai?aiRowKeys:rowKeys)||!r.from))
     throw Error('invalid');
   if(ai || 'sourceRelease' in d || 'sourceChangeId' in d){
     if(typeof d.sourceRelease!=='string'||!d.sourceRelease.trim()||

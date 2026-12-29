@@ -111,9 +111,12 @@ export function validateNote(input) {
     const r={market,to,...normalize(row),review:text(row.review)};
     required(!seen.has(market+':'+r.symbol)); seen.add(market+':'+r.symbol);
     if(row.from!==undefined) {r.from=day(row.from); required(r.from<=to);}
-    if(mode==='ai') required(row.thought==='');
+    if(mode==='ai' && input.schemaVersion===1) {
+      // Only the private draft carries the per-symbol attribution marker.
+      required(row.thought==='' ? !Object.hasOwn(row,'thoughtSource') : row.thoughtSource==='本人');
+    }
     if(mode==='simple') required(!row.thought?.trim());
-    r.thought=mode!=='normal' ? '' : text(row.thought);
+    r.thought=mode==='simple' || (mode==='ai' && row.thought==='') ? '' : text(row.thought);
     return r;
   });
   return {mode,summaryBy,summary:text(input.summary),rows:clean,...(input.cycleDate?{cycleDate:day(input.cycleDate)}:{})};

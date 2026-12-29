@@ -4,17 +4,17 @@
 
 GitHub 官方提醒結構化秘密未必會完整自動遮罩；本程式不依賴遮罩，完全不輸出秘密、解析例外或原始 HTTP 回應。不要開啟 shell trace、ACTIONS_STEP_DEBUG 或額外印出環境變數。
 
-## 第二階段本地規格（未啟用）
+## 雙槽規格
 
 兩槽各限 47,000 UTF-8 bytes。本人稿須 confirmed=true；已有正式稿時 previousRelease 應填該正式稿的 sourceRelease。已知當期來源時一併填入 sourceRelease 和 sourceChangeId，同期更正必填。AI 稿禁止 confirmed、previousRelease 和額外欄位。逐檔通常 50–100 字、最多 2–3 句，微小異動可更短。小結 100–150 字，字數超出建議範圍只提示，原欄位上限仍適用。
 
 ## Dot 產稿規格
 
-可將以下要求交給 ChatGPT，建議台灣時間 06:45 執行，來源延遲時於備援更新後再查。只在私人對話交付 JSON。定期任務無法直接寫入 Secret，AI 只可經專屬 PENDING_NOTE_AI 槽位，第二階段未開放送稿，勿覆蓋未處理草稿。
+可將以下要求交給 ChatGPT，建議台灣時間 06:45 執行，來源延遲時於備援更新後再查。只在私人對話交付 JSON。定期任務無法直接寫入 Secret，AI 只可經專屬 PENDING_NOTE_AI 槽位，勿覆蓋未處理草稿。
 
-讀取 https://laibh82519.github.io/hamburger-retirement-journal/data/live.json 和 https://laibh82519.github.io/hamburger-investment-notes/confirmed.json 。來源不完整、發布未滿五分鐘或讀取失敗就等待。依 trading.pendingCycles 順序找最早未發布、有異動且 complete 的週期，排除已發布日期、acknowledgedCycles 及曾產生的相同指紋。沒有符合者不產文。只用該期資料，補跑不可套用其他日期的 holdings。逐檔說明淨異動、可驗證事實、組合影響與不確定性。依可得比重、未實現損益、現金及產業分布，批判地分析優點、風險與盲點，不推測動機或成交細節。小結提煉一項核心問題，不套模板。若本人只提供缺席原因，在小結忠實記錄；無訊息則不推測。若本人提供操作想法則改用下方 normal 流程。
+讀取 https://laibh82519.github.io/hamburger-retirement-journal/data/live.json 和 https://laibh82519.github.io/hamburger-investment-notes/confirmed.json 。來源不完整、發布未滿五分鐘或讀取失敗就等待。依 trading.pendingCycles 順序找最早未發布、有異動且 complete 的週期，排除已發布日期、acknowledgedCycles 及曾產生的相同指紋。沒有符合者不產文。只用該期資料，補跑不可套用其他日期的 holdings。逐檔說明淨異動、可驗證事實、組合影響與不確定性。依可得比重、未實現損益、現金及產業分布，批判地分析優點、風險與盲點，不推測動機或成交細節。小結提煉一項核心問題，不套模板。若本人只提供缺席原因，在小結忠實記錄；無訊息則不推測。只整理本人明確提供且同意公開的當期想法，不推測或跨標的挪用。
 
-輸出 schemaVersion 為 1、mode 為 ai、summaryBy 為 AI、summary 為客觀小結、publishOn 為最早發布日（台灣 YYYY-MM-DD）。帶入該期 cycleDate、sourceRelease、sourceChangeId（取 changeId）。rows 對應所有 changes 的 events，逐列帶入 market、from、to、symbol、name、kind、quantityChange 字串、空字串 thought 和非空 review。每篇 review 與 summary 各限 600 字元。省略 confirmed。所有正文皆會公開，禁止附帶私人資訊。程式只能核對結構及異動，無法證明自然語言內容或作者身分。
+輸出 schemaVersion 為 1、mode 為 ai、summaryBy 為 AI、summary 為客觀小結、publishOn 為最早發布日（台灣 YYYY-MM-DD）。帶入該期 cycleDate、sourceRelease、sourceChangeId（取 changeId）。rows 對應所有 changes 的 events，逐列帶入 market、from、to、symbol、name、kind、quantityChange 字串、非空 review 及 thought。有本人想法的列填入 thought 並加上 `"thoughtSource":"本人"`，其他列填 `"thought":""` 且省略 thoughtSource。標記只供收稿檢查，不會公開。每篇 review 與 summary 各限 600 字元。省略 confirmed。所有正文皆會公開，禁止附帶私人資訊。程式只能核對結構及異動，無法證明自然語言內容或作者身分。
 
 ## 每晚流程
 

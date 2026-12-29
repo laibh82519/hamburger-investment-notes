@@ -82,3 +82,24 @@ test('唯讀驗收區分未提供、空槽、合格及錯配，不回傳草稿',
   assert.equal(checkAI(json(human),feed,null,now),'invalid');
   assert.equal(checkAI(json({...ai,sourceRelease:'old'}),feed,null,now),'mismatch');
 });
+
+const mixed={...ai,rows:ai.rows.map((r,i)=>i?r:{...r,thought:'本人提供的合成想法',thoughtSource:'本人'})};
+
+test('混合草稿逐檔保留本人想法且不公開來源標記',async()=>{
+  const aiRaw=json(mixed);
+  assert.equal(checkAI(aiRaw,feed,null,now),'draft_valid');
+  const {note}=await run({proof,aiRaw});
+  assert.deepEqual(note.rows.map(r=>r.thought),['本人提供的合成想法','']);
+  assert.ok(!json(note).includes('thoughtSource'));
+  assert.ok(await beforeCommit(note,null,async()=>feed,async()=>true));
+  assert.equal((await run({proof,aiRaw,current:note})).state,'duplicate');
+  assert.equal((await run({proof,aiRaw,raw:json(human)})).note.mode,'simple');
+});
+test('未標記、空白、錯誤來源、超長文字或額外私密欄位均不放行',async()=>{
+  for(const patch of [{thoughtSource:undefined},{thoughtSource:'AI'},{thought:' '},{thought:''},
+    {thought:'字'.repeat(601)},{private:'PRIVATE_UNSELECTED'}]){
+    const d=structuredClone(mixed);
+    Object.assign(d.rows[0],patch);
+    assert.equal((await run({aiRaw:json(d)})).state,'invalid');
+  }
+});
