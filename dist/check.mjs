@@ -62,7 +62,11 @@ export function inspect(feed, cycleDate=null, current=null) {
   required(ids.every((d,i)=>i===0||ids[i-1]<d));
   const receipts=Array.isArray(current?.acknowledgedCycles)?current.acknowledgedCycles:[];
   const done=c=>current?.cycleDate===c.cycleDate&&current?.sourceChangeId===c.changeId || receipts.some(r=>r.cycleDate===c.cycleDate&&r.changeId===c.changeId);
-  const selected=t.pendingCycles.filter(c=>!done(c))[0]||latest;
+  const selected=t.pendingCycles.find(c=>!done(c))||latest;
+  required(day(selected.cycleDate)<=day(latest.cycleDate));
+  if(selected.cycleDate===latest.cycleDate)
+    required(selected.sourceRelease===latest.sourceRelease && selected.changeId===latest.changeId &&
+      JSON.stringify(selected.changes)===JSON.stringify(latest.changes));
   if(cycleDate && selected.cycleDate!==cycleDate) return {state:'waiting_cycle',verifiedCycle:true};
   required(selected.complete===true && /^[a-f0-9]{64}$/.test(selected.changeId) && Number.isFinite(Date.parse(selected.completedAt)));
   day(selected.cycleDate);
@@ -76,10 +80,11 @@ export function inspect(feed, cycleDate=null, current=null) {
     else required(m.sessionDate===null && g.status==='closed' && !g.events.length && m.dateBasis==='last-valid-closed-market');
   }
   const comparable=selected.changes.filter(g=>g.status!=='closed');
-  required(comparable.length>0);
+  if(!comparable.length) return {state:'empty',verifiedCycle:true};
   const snapshot=inspectLegacy({...feed,releaseId:selected.sourceRelease,changes:comparable});
   return {...snapshot,verifiedCycle:true,complete:true,cycleDate:selected.cycleDate,changeId:selected.changeId,
-    publishedAt:t.publishedAt,completedAt:selected.completedAt,markets:selected.markets,
+    publishedAt:t.publishedAt,completedAt:selected.completedAt,markets:selected.markets.map(({market,sessionDate,isOpen,snapshotDate,intervalFrom,intervalTo,dateBasis})=>
+      ({market,sessionDate,isOpen,snapshotDate,intervalFrom,intervalTo,dateBasis})),
     groups:selected.changes.map(({market,from,to})=>({market,from,to}))};
 }
 
@@ -106,7 +111,8 @@ export function validateNote(input) {
     const r={market,to,...normalize(row),review:text(row.review)};
     required(!seen.has(market+':'+r.symbol)); seen.add(market+':'+r.symbol);
     if(row.from!==undefined) {r.from=day(row.from); required(r.from<=to);}
-    if(mode!=='normal') required(!row.thought?.trim());
+    if(mode==='ai') required(row.thought==='');
+    if(mode==='simple') required(!row.thought?.trim());
     r.thought=mode!=='normal' ? '' : text(row.thought);
     return r;
   });
@@ -117,7 +123,7 @@ export function gate(draft,feed,now,current=null) {
   const date=day(draft.publishOn);
   const t=taipei(now);
   if(!feed?.trading && t.slice(0,10)>date) return {state:'expired'};
-  if(t<date+'T07:00') return {state:'early'};
+  if(t.slice(11)<'07:00' || t<date+'T07:00') return {state:'early'};
   const snapshot=inspect(feed, draft.cycleDate, current);
   if(feed?.trading) {
     if(!draft.cycleDate) return {state:'invalid'};

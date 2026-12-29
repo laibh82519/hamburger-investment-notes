@@ -1,3 +1,5 @@
+import {execFileSync} from 'node:child_process';
+import {parseSlot,selectSlot,outsideGuide} from './slots.mjs';
 import {createHash} from 'node:crypto';
 import {readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -23,7 +25,7 @@ export function decide(draft,feed,current,now=new Date()) {
     if(result.state!=='approved') return {state:result.state};
     const snapshot=inspect(feed,draft.cycleDate,current);
     if(cycleFingerprint(snapshot)!==snapshot.changeId) return {state:'mismatch'};
-    if(draft.mode==='ai' && (draft.sourceChangeId!==snapshot.changeId || draft.sourceRelease!==snapshot.releaseId)) return {state:'mismatch'};
+    if((draft.mode==='ai' || 'sourceRelease' in draft || 'sourceChangeId' in draft) && (draft.sourceChangeId!==snapshot.changeId || draft.sourceRelease!==snapshot.releaseId)) return {state:'mismatch'};
     if(note.rows.some(r=>!snapshot.rows.some(s=>fingerprint(s)===fingerprint(r)&&s.name===r.name))) return {state:'mismatch'};
     if(current) {
       // Only the current public release is retained. No private ledger or article archive.
@@ -42,33 +44,110 @@ export function decide(draft,feed,current,now=new Date()) {
   } catch {return {state:'invalid'};}
 }
 
-export async function execute({raw,enabled,fetcher=fetchFeed,current=null,now=new Date()}={}) {
-  if(!enabled) return {state:'disabled'};
-  // Read source on every enabled check, including when no draft exists.
-  let feed;
-  try {feed=await fetcher(); inspect(feed);} catch {return {state:'source_failed'};}
-  if(!raw) return {state:'no_draft'};
-  if(Buffer.byteLength(raw,'utf8')>47000) return {state:'invalid'};
-  try {
-    const result=decide(JSON.parse(raw),feed,current,now);
-    if(result.state==='approved') {
-      const fresh=await fetcher();
-      if(fresh.releaseId!==feed.releaseId) return {state:'waiting_cycle'};
-      const checked=inspect(fresh,result.note.cycleDate,current);
-      if(checked.releaseId!==result.note.sourceRelease || checked.changeId!==result.note.sourceChangeId || cycleFingerprint(checked)!==checked.changeId) return {state:'waiting_cycle'};
-    }
-    return result;
-  } catch {return {state:'invalid'};}
+// Keep the checkout pinned. A newer remote HEAD requires a fresh run, never a rebase.
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8',timeout:12000,stdio:['ignore','pipe','ignore']});
+async function mainMatches(current){
+  const head=git('rev-parse','HEAD').trim();
+  if(git('ls-remote','origin','refs/heads/main').split('\t')[0]!==head) return false;
+  return ['dist','docs'].every(dir=>JSON.stringify(JSON.parse(git('show',head+':'+dir+'/confirmed.json')))===JSON.stringify(current));
 }
+
+export async function execute({enabled,fetcher=fetchFeed,current=null,now=new Date(),
+  checkMain=async()=>true,...slots}={}){
+  if(!enabled) return {state:'disabled'};
+  let feed,snapshot;
+  try {
+    if(!await checkMain(current)) return {state:'waiting_cycle'};
+    feed=await fetcher();
+    snapshot=inspect(feed,null,current);
+  } catch {return {state:'source_failed'};}
+  if(!snapshot.verifiedCycle) return {state:'unverified_cycle'};
+  if(snapshot.state!=='ready') return {state:snapshot.state};
+  let choice;
+  try {choice=selectSlot({...slots,now},snapshot);} catch {return {state:'invalid'};}
+  if(!choice.draft) return choice;
+  const draft=choice.draft;
+  if(draft.mode==='ai' && !feed.trading.pendingCycles.some(c=>
+    c.cycleDate===snapshot.cycleDate && c.changeId===snapshot.changeId)) return {state:'waiting_cycle'};
+  const result=decide(draft,feed,current,now);
+  if(result.state!=='approved') return result;
+  if(draft.mode!=='ai'){
+    if(draft.previousRelease===snapshot.releaseId ||
+       (current?.sourceRelease && draft.previousRelease!==current.sourceRelease) ||
+       (current?.cycleDate===snapshot.cycleDate && !draft.sourceChangeId)) return {state:'mismatch'};
+  }
+  try {
+    const fresh=await fetcher();
+    if(JSON.stringify(fresh)!==JSON.stringify(feed) ||
+       decide(draft,fresh,current,now).state!=='approved' ||
+       !await checkMain(current)) return {state:'waiting_cycle'};
+  } catch {return {state:'source_failed'};}
+  if(draft.mode==='ai' && outsideGuide(draft)) result.lengthWarning=true;
+  return result;
+}
+
+export async function beforeCommit(note,current,fetcher=fetchFeed,checkMain=mainMatches){
+  const feed=await fetcher();
+  const snapshot=inspect(feed,note.cycleDate,current);
+  return snapshot.state==='ready' && snapshot.verifiedCycle &&
+    snapshot.releaseId===note.sourceRelease && cycleFingerprint(snapshot)===note.sourceChangeId &&
+    JSON.stringify(snapshot)===JSON.stringify(note.sourceSnapshot) &&
+    match(validateNote(note),snapshot)==='match' && await checkMain(current);
+}
+
+// Validation only. Never return a draft, publication approval or workflow output.
+export function checkAI(raw,feed,current,now=new Date()){
+  if(!raw) return 'slot_unavailable';
+  try {
+    const draft=parseSlot(raw,true);
+    if(!draft) return 'slot_empty';
+    if(!feed?.trading?.pendingCycles?.some(c=>c.cycleDate===draft.cycleDate &&
+      c.changeId===draft.sourceChangeId && c.sourceRelease===draft.sourceRelease)) return 'mismatch';
+    const {state}=decide(draft,feed,current,now);
+    return state==='approved'?'draft_valid':state;
+  } catch {return 'invalid';}
+}
+
 async function main(){
+  if(process.argv[2]==='--recheck'){
+    const old=JSON.parse(git('show','HEAD:dist/confirmed.json'));
+    const staged=git('show',':dist/confirmed.json');
+    if(staged!==git('show',':docs/confirmed.json') || !await beforeCommit(JSON.parse(staged),old))
+      throw Error('waiting_cycle');
+    return;
+  }
   const current=JSON.parse(await readFile(new URL('../dist/confirmed.json',import.meta.url),'utf8'));
-  const result=await execute({raw:process.env.PENDING_NOTE,enabled:process.env.PUBLICATION_ENABLED==='true',current});
-  // Never log draft text, exceptions, remote response bodies or environment values.
-  console.log('發布狀態：'+(reasons[result.state]||reasons.error));
+  const {PENDING_NOTE:raw,PENDING_NOTE_AI:aiRaw}=process.env;
+  delete process.env.PENDING_NOTE;
+  delete process.env.PENDING_NOTE_AI;
+  // No production proof provider yet. Never infer freshness from runner time.
+  const pages=await fetch('https://laibh82519.github.io/hamburger-investment-notes/confirmed.json',
+    {cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():undefined).catch(()=>undefined);
+  if(process.argv[2]==='--check-ai'){
+    if(process.env.AI_PUBLICATION_ENABLED==='true'){
+      console.log('ai_enabled');
+      process.exitCode=1;
+      return;
+    }
+    console.log('ai_disabled');
+    const state=JSON.stringify(pages)===JSON.stringify(current)
+      ? checkAI(aiRaw,await fetchFeed(),current) : 'waiting_pages';
+    console.log(state);
+    if(!['draft_valid','slot_empty'].includes(state)) process.exitCode=1;
+    return;
+  }
+  if(JSON.stringify(pages)!==JSON.stringify(current)){
+    console.log('waiting_pages');
+    return; // The existing repair step requests a build without advancing the note.
+  }
+  const result=await execute({raw,aiRaw,aiEnabled:process.env.AI_PUBLICATION_ENABLED==='true',
+    enabled:process.env.PUBLICATION_ENABLED==='true',current,checkMain:mainMatches});
+  console.log(result.state);
+  if(result.lengthWarning) console.log('length_warning');
   if(result.state==='approved') {
     await writeFile(new URL('../dist/confirmed.json',import.meta.url),JSON.stringify(result.note,null,2)+'\n');
     if(process.env.GITHUB_OUTPUT) await writeFile(process.env.GITHUB_OUTPUT,'changed=true\n',{flag:'a'});
   }
   if(['invalid','mismatch','uncertain','source_failed','error'].includes(result.state)) process.exitCode=1;
 }
-if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) main().catch(()=>{console.error(reasons.error);process.exitCode=1;});
+if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) main().catch(()=>{console.error('error');process.exitCode=1;});

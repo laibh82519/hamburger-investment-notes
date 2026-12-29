@@ -62,3 +62,5 @@ https://docs.github.com/en/billing/concepts/product-billing/github-actions
 手動 acceptance 已改為純唯讀 checkpoint audit，明確跳過 preflight/stage/發布；不再為驗收強制更新真實資料。
 
 待核銷週期的收據按日期及指紋去重，隨下一份已確認正式文章傳遞；讓多期補發不必等慢慢自由重新發布，並可一次精確移出已完成的 outbox。不是永久文章／交易歷史。離線 stage/check/release 亦使用同一個完整來源及已確認草稿門檻，不另設寬鬆發布入口。
+
+第二階段本地檢查保留原週期版本。歷史期只使用其 events，沒有同期 holdings 時須說明資料不足。提交前重讀來源、核對暫存的兩份正式檔及遠端 main，若有競爭則停止。兩站不具跨站原子鎖。

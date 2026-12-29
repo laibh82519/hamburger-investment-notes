@@ -1,12 +1,16 @@
 # 一份私人草稿
 
-`PENDING_NOTE` 是 GitHub 加密保管的單一 Actions Secret。程式僅在受控 main 分支的專用工作流程，以環境變數讀進 Node 記憶體，沒有私人檔案、快取、Artifacts 或除錯輸出。放行後只抽取核准的公開欄位。GitHub repository 寫入者仍能修改 workflow 讀取 Secret，因此安全前提是只有信任的管理者具寫入權限，GitHub 帳號與裝置本身安全。這不是對 repository 管理者保密的保險箱。
+`PENDING_NOTE` 只接受本人 normal/simple 稿或只含 cycleDate 的保留物件。程式僅在受控 main 分支的專用工作流程，以環境變數讀進 Node 記憶體，沒有私人檔案、快取、Artifacts 或除錯輸出。放行後只抽取核准的公開欄位。GitHub repository 寫入者仍能修改 workflow 讀取 Secret，因此安全前提是只有信任的管理者具寫入權限，GitHub 帳號與裝置本身安全。這不是對 repository 管理者保密的保險箱。
 
 GitHub 官方提醒結構化秘密未必會完整自動遮罩；本程式不依賴遮罩，完全不輸出秘密、解析例外或原始 HTTP 回應。不要開啟 shell trace、ACTIONS_STEP_DEBUG 或額外印出環境變數。
 
-## 純 AI 草稿與 ChatGPT 定期任務指令
+## 第二階段本地規格（未啟用）
 
-可將以下要求交給 ChatGPT，建議台灣時間 06:45 執行，來源延遲時於備援更新後再查。只在私人對話交付 JSON。定期任務無法直接寫入 Secret，需由有權限者依下方第 4 步提交，勿覆蓋未處理草稿。
+兩槽各限 47,000 UTF-8 bytes。本人稿須 confirmed=true；已有正式稿時 previousRelease 應填該正式稿的 sourceRelease。已知當期來源時一併填入 sourceRelease 和 sourceChangeId，同期更正必填。AI 稿禁止 confirmed、previousRelease 和額外欄位。逐檔通常 50–100 字、最多 2–3 句，微小異動可更短。小結 100–150 字，字數超出建議範圍只提示，原欄位上限仍適用。
+
+## Dot 產稿規格
+
+可將以下要求交給 ChatGPT，建議台灣時間 06:45 執行，來源延遲時於備援更新後再查。只在私人對話交付 JSON。定期任務無法直接寫入 Secret，AI 只可經專屬 PENDING_NOTE_AI 槽位，第二階段未開放送稿，勿覆蓋未處理草稿。
 
 讀取 https://laibh82519.github.io/hamburger-retirement-journal/data/live.json 和 https://laibh82519.github.io/hamburger-investment-notes/confirmed.json 。來源不完整、發布未滿五分鐘或讀取失敗就等待。依 trading.pendingCycles 順序找最早未發布、有異動且 complete 的週期，排除已發布日期、acknowledgedCycles 及曾產生的相同指紋。沒有符合者不產文。只用該期資料，補跑不可套用其他日期的 holdings。逐檔說明淨異動、可驗證事實、組合影響與不確定性。依可得比重、未實現損益、現金及產業分布，批判地分析優點、風險與盲點，不推測動機或成交細節。小結提煉一項核心問題，不套模板。若本人只提供缺席原因，在小結忠實記錄；無訊息則不推測。若本人提供操作想法則改用下方 normal 流程。
 
@@ -17,7 +21,7 @@ GitHub 官方提醒結構化秘密未必會完整自動遮罩；本程式不依�
 1. 在 ChatGPT 說明台美股操作、真實理由、交易後庫存日期與預期股數淨變動。簡易模式請直接說「我的想法留白」。
 2. ChatGPT 以正常對話協助撰寫中立、批判的 AI 複盤；你審閱內容並明確確認。這段互動使用你當時的 ChatGPT／Codex 方案額度，無法保證對話本身零額度。
 3. 產生下列 JSON。`from` 是上次有效庫存日期，`to` 是本次有效庫存日期，並非自行假定成交日。`previousRelease` 是發布前已知來源 releaseId；不同市場可有不同日期。尚不清楚必要資料就不要填猜測值，等待確認。
-4. 到本 repository Settings → Secrets and variables → Actions，新建或更新 **PENDING_NOTE**。只貼進 Secret 欄位。每晚覆寫一份。
+4. 到本 repository Settings → Secrets and variables → Actions，新建或更新 **PENDING_NOTE**。只貼進 Secret 欄位。請勿覆寫未完成的稿件。
 5. 下一個 publishOn 台灣 07:00 後由雲端檢查，晚於當日仍不匹配就不發；延遲仍需匹配原 cycleDate，不會換配下一個週期。
 
 ```json

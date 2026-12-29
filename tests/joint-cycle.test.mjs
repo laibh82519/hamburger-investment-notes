@@ -53,7 +53,8 @@ test('純 AI 無需本人確認，核對原始版本、指紋、空白想法及�
  const ai={...draft,mode:'ai',summaryBy:'AI',sourceRelease:snap.releaseId,sourceChangeId:snap.changeId,
    rows:draft.rows.map(r=>({...r,thought:''}))};
  delete ai.confirmed;
- const result=await execute({enabled:true,raw:JSON.stringify(ai),fetcher:async()=>feed,now});
+ delete ai.previousRelease;
+ const result=await execute({enabled:true,aiEnabled:true,proof:{verified:true,attempt:1,queuedMs:now.getTime()-1000},aiRaw:JSON.stringify(ai),fetcher:async()=>feed,now});
  assert.equal(result.state,'approved');
  assert.ok(result.note.rows.every(r=>r.thought===''));
  assert.equal(decide(ai,feed,result.note,now).state,'duplicate');

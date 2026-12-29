@@ -3,8 +3,9 @@ import {readFile,writeFile,mkdir,rename,unlink,realpath} from 'node:fs/promises'
 import {homedir} from 'node:os';
 import {join,dirname,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {fetchFeed,validateNote,taipei} from '../dist/check.mjs';
-import {decide} from '../automation/publish.mjs';
+
+import {parseSlot} from '../automation/slots.mjs';
+import {execute} from '../automation/publish.mjs';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const dir=join(homedir(),'.hamburger-private');
 const pending=join(dir,'pending.json');
@@ -20,19 +21,18 @@ async function run(){
   await mkdir(dir,{mode:0o700,recursive:true});
   if(!(relative(root,await realpath(dir)).startsWith('..'+ '/'))) throw Error('草稿區必須在站外');
   if(command==='stage'){
-    const draft=JSON.parse(await new Promise((resolve,reject)=>{
+    const draft=parseSlot(await new Promise((resolve,reject)=>{
       let data='';process.stdin.setEncoding('utf8');
       process.stdin.on('data',s=>data+=s).on('end',()=>resolve(data)).on('error',reject);
     }));
     if(draft.confirmed!==true || draft.schemaVersion!==1 || !draft.cycleDate) throw Error('請先確認真實複盤及交易週期');
-    const note=validateNote(draft);
+
     if(!/^\d{4}-\d\d-\d\d$/.test(draft.publishOn)||!draft.previousRelease?.trim()) throw Error('請確認日期及先前批次');
-    await replace(pending,{...note,schemaVersion:1,confirmed:true,publishOn:draft.publishOn,previousRelease:draft.previousRelease});
+    await replace(pending,draft);
     console.log('待發布內容已存於站外，未公開。');
     return;
   }
-  const draft=await read(pending);
-  const result=decide(draft,await fetchFeed(),await read(output),new Date());
+  const result=await execute({enabled:true,raw:await readFile(pending,'utf8'),current:await read(output)});
   if(result.state!=='approved') {console.log('未放行：'+result.state);process.exitCode=2;return;}
   if(command==='check'){console.log('核對通過，未公開。');return;}
   await replace(output,result.note);
