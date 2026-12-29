@@ -14,7 +14,7 @@ export function cycleFingerprint(snapshot) {
 export function decide(draft,feed,current,now=new Date()) {
   if(!draft) return {state:'no_draft'};
   try {
-    if(draft.confirmed!==true || draft.schemaVersion!==1) return {state:'invalid'};
+    if(draft.schemaVersion!==1 || (draft.mode!=='ai' && draft.confirmed!==true)) return {state:'invalid'};
     const note=validateNote(draft);
     if(!feed?.trading || !draft.cycleDate) return {state:'unverified_cycle'};
     if(!Array.isArray(feed.holdings)||feed.holdings.length!==2 || !feed.trading.latest.changes.every(g=>feed.holdings.some(h=>h.market===g.market && h.asOf===g.to))) return {state:'mismatch'};
@@ -23,11 +23,13 @@ export function decide(draft,feed,current,now=new Date()) {
     if(result.state!=='approved') return {state:result.state};
     const snapshot=inspect(feed,draft.cycleDate,current);
     if(cycleFingerprint(snapshot)!==snapshot.changeId) return {state:'mismatch'};
+    if(draft.mode==='ai' && (draft.sourceChangeId!==snapshot.changeId || draft.sourceRelease!==snapshot.releaseId)) return {state:'mismatch'};
     if(note.rows.some(r=>!snapshot.rows.some(s=>fingerprint(s)===fingerprint(r)&&s.name===r.name))) return {state:'mismatch'};
     if(current) {
       // Only the current public release is retained. No private ledger or article archive.
       if(current.sourceRelease===snapshot.releaseId) return {state:'duplicate'};
       if(current.cycleDate) {
+        if(draft.mode==='ai' && current.cycleDate===snapshot.cycleDate) return {state:'duplicate'};
         if(current.cycleDate>snapshot.cycleDate) return {state:'mismatch'};
         if(current.cycleDate===snapshot.cycleDate && current.sourceChangeId===snapshot.changeId) return {state:'duplicate'};
       } else if(current.rows.some(r=>r.to>=snapshot.cycleDate)) return {state:'mismatch'};
@@ -35,7 +37,7 @@ export function decide(draft,feed,current,now=new Date()) {
     const receipts=Array.isArray(current?.acknowledgedCycles)?current.acknowledgedCycles.filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.cycleDate)&&/^[a-f0-9]{64}$/.test(r.changeId)):[];
     if(current?.cycleDate && current?.sourceChangeId) receipts.push({cycleDate:current.cycleDate,changeId:current.sourceChangeId});
     receipts.push({cycleDate:snapshot.cycleDate,changeId:snapshot.changeId});
-    const acknowledgedCycles=[...new Map(receipts.map(r=>[r.cycleDate+':'+r.changeId,r])).values()].slice(-7);
+    const acknowledgedCycles=[...new Map(receipts.map(r=>[r.cycleDate+':'+r.changeId,r])).values()].filter(r=>feed.trading.pendingCycles.some(c=>c.cycleDate===r.cycleDate && c.changeId===r.changeId));
     return {state:'approved',note:{...result.note,acknowledgedCycles,sourceRelease:result.sourceRelease,publishedOn:taipei(now).slice(0,10),sourceSnapshot:snapshot}};
   } catch {return {state:'invalid'};}
 }
@@ -51,7 +53,9 @@ export async function execute({raw,enabled,fetcher=fetchFeed,current=null,now=ne
     const result=decide(JSON.parse(raw),feed,current,now);
     if(result.state==='approved') {
       const fresh=await fetcher();
-      if(fresh.releaseId!==feed.releaseId || inspect(fresh,result.note.cycleDate,current).changeId!==result.note.sourceChangeId) return {state:'waiting_cycle'};
+      if(fresh.releaseId!==feed.releaseId) return {state:'waiting_cycle'};
+      const checked=inspect(fresh,result.note.cycleDate,current);
+      if(checked.releaseId!==result.note.sourceRelease || checked.changeId!==result.note.sourceChangeId || cycleFingerprint(checked)!==checked.changeId) return {state:'waiting_cycle'};
     }
     return result;
   } catch {return {state:'invalid'};}

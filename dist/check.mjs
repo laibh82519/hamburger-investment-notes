@@ -50,7 +50,7 @@ function inspectLegacy(feed) {
 export function inspect(feed, cycleDate=null, current=null) {
   if(!feed?.trading) return {...inspectLegacy(feed),verifiedCycle:false};
   const t=feed.trading;
-  required(feed.version===1 && t.schemaVersion===1 && Array.isArray(t.pendingCycles) && t.pendingCycles.length<=7);
+  required(feed.version===1 && t.schemaVersion===1 && Array.isArray(t.pendingCycles));
   required(Number.isFinite(Date.parse(t.publishedAt)));
   const latest=t.latest;
   required(JSON.stringify(latest?.changes)===JSON.stringify(feed.changes));
@@ -77,7 +77,7 @@ export function inspect(feed, cycleDate=null, current=null) {
   }
   const comparable=selected.changes.filter(g=>g.status!=='closed');
   required(comparable.length>0);
-  const snapshot=inspectLegacy({...feed,changes:comparable});
+  const snapshot=inspectLegacy({...feed,releaseId:selected.sourceRelease,changes:comparable});
   return {...snapshot,verifiedCycle:true,complete:true,cycleDate:selected.cycleDate,changeId:selected.changeId,
     publishedAt:t.publishedAt,completedAt:selected.completedAt,markets:selected.markets,
     groups:selected.changes.map(({market,from,to})=>({market,from,to}))};
@@ -94,8 +94,9 @@ export function match(note,snapshot) {
 }
 export function validateNote(input) {
   const {mode,summaryBy,rows}=input;
-  required(['normal','simple'].includes(mode) && ['本人','AI'].includes(summaryBy));
+  required(['normal','simple','ai'].includes(mode) && ['本人','AI'].includes(summaryBy));
   required(mode!=='simple'||summaryBy==='本人');
+  required(mode!=='ai'||summaryBy==='AI');
   required(Array.isArray(rows)&&rows.length>0 && rows.length<=300);
   const seen=new Set(), dates=new Map();
   const clean=rows.map(row=>{
@@ -105,8 +106,8 @@ export function validateNote(input) {
     const r={market,to,...normalize(row),review:text(row.review)};
     required(!seen.has(market+':'+r.symbol)); seen.add(market+':'+r.symbol);
     if(row.from!==undefined) {r.from=day(row.from); required(r.from<=to);}
-    if(mode==='simple') required(!row.thought?.trim());
-    r.thought=mode==='simple' ? '' : text(row.thought);
+    if(mode!=='normal') required(!row.thought?.trim());
+    r.thought=mode!=='normal' ? '' : text(row.thought);
     return r;
   });
   return {mode,summaryBy,summary:text(input.summary),rows:clean,...(input.cycleDate?{cycleDate:day(input.cycleDate)}:{})};

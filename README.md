@@ -8,11 +8,11 @@
 
 ## 日常使用
 
-晚上在 ChatGPT 提供真實操作想法，整理成正常模式或簡易模式；逐項看過 AI 複盤與小結，再明確確認待發布內容。簡易模式 thought 留白，review 仍須為真正的已確認複盤。程式不產生任何複盤、想法或小結，不呼叫 AI API。
+本人提供想法時沿用已確認的 normal 模式。沒有想法或只告知原因時可用 ai 模式，核對成功即可發布，不需本人確認。Actions 負責驗證，沒有草稿時不自行生成。
 
 草稿只存一個 GitHub Actions repository secret `PENDING_NOTE`（47,000 UTF-8 bytes 以內）。每次提交覆寫同一欄，不建私人資料庫。勿用 Issue、PR、workflow inputs、git 或前端管理頁交稿。
 
-目前已啟用每日條件式發布；待發布槽位為 `null`，沒有草稿就不刊文。
+排程只處理最早待複盤的異動週期。請等前一份上線後再提交下一份。
 
 完整格式與提交方式見 [草稿及安全說明](documentation/DRAFTS.md)。排程、安全界線與費用依據見 [運作說明](documentation/OPERATIONS.md)，驗收狀態見 [驗證報告](documentation/VERIFICATION.md)。
 

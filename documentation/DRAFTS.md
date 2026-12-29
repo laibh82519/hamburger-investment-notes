@@ -4,6 +4,14 @@
 
 GitHub 官方提醒結構化秘密未必會完整自動遮罩；本程式不依賴遮罩，完全不輸出秘密、解析例外或原始 HTTP 回應。不要開啟 shell trace、ACTIONS_STEP_DEBUG 或額外印出環境變數。
 
+## 純 AI 草稿與 ChatGPT 定期任務指令
+
+可將以下要求交給 ChatGPT，建議台灣時間 06:45 執行，來源延遲時於備援更新後再查。只在私人對話交付 JSON。定期任務無法直接寫入 Secret，需由有權限者依下方第 4 步提交，勿覆蓋未處理草稿。
+
+讀取 https://laibh82519.github.io/hamburger-retirement-journal/data/live.json 和 https://laibh82519.github.io/hamburger-investment-notes/confirmed.json 。來源不完整、發布未滿五分鐘或讀取失敗就等待。依 trading.pendingCycles 順序找最早未發布、有異動且 complete 的週期，排除已發布日期、acknowledgedCycles 及曾產生的相同指紋。沒有符合者不產文。只用該期資料，補跑不可套用其他日期的 holdings。逐檔說明淨異動、可驗證事實、組合影響與不確定性。依可得比重、未實現損益、現金及產業分布，批判地分析優點、風險與盲點，不推測動機或成交細節。小結提煉一項核心問題，不套模板。若本人只提供缺席原因，在小結忠實記錄；無訊息則不推測。若本人提供操作想法則改用下方 normal 流程。
+
+輸出 schemaVersion 為 1、mode 為 ai、summaryBy 為 AI、summary 為客觀小結、publishOn 為最早發布日（台灣 YYYY-MM-DD）。帶入該期 cycleDate、sourceRelease、sourceChangeId（取 changeId）。rows 對應所有 changes 的 events，逐列帶入 market、from、to、symbol、name、kind、quantityChange 字串、空字串 thought 和非空 review。每篇 review 與 summary 各限 600 字元。省略 confirmed。所有正文皆會公開，禁止附帶私人資訊。程式只能核對結構及異動，無法證明自然語言內容或作者身分。
+
 ## 每晚流程
 
 1. 在 ChatGPT 說明台美股操作、真實理由、交易後庫存日期與預期股數淨變動。簡易模式請直接說「我的想法留白」。
