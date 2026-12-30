@@ -1,259 +1,439 @@
 {
   "mode": "ai",
   "summaryBy": "AI",
-  "summary": "本期沒有新增或清倉標的，主要透過既有部位調整配置。值得注意的是，台股持倉中的台灣50正2占18%，而美股前三大持倉皆有增持股數，兩邊的集中風險應一併檢視。分散的關鍵是不同部位是否會同時受同一風險影響；缺少前期比重、現金及跨市場市值，尚無法量化整體曝險變化。",
+  "summary": "本期台美股同步調節，清倉集中在能源、金融及部分主題股，另有多檔大型科技股加碼。美股 NVIDIA、Alphabet、Microsoft 合計占持倉 43.9%，集中風險值得留意；台股則仍有近兩成加權在正二 ETF。未有完整成交流水及前後一致的資金權重，不能由淨股數直接推論資金流向。",
   "rows": [
     {
       "market": "TW",
-      "to": "2026-12-28",
+      "to": "2026-12-29",
+      "symbol": "00961",
+      "name": "FT臺灣永續高息",
+      "kind": "清倉",
+      "quantityChange": "-65",
+      "review": "清倉使台股高息策略少了一個配置管道，但其他高息 ETF 仍有相當比重。觀察同類產品的成分重疊，比單純計算持有檔數更有意義。",
+      "from": "2026-12-28",
+      "thought": "因為持股水位已經大於建議水位，故先調節"
+    },
+    {
+      "market": "TW",
+      "to": "2026-12-29",
       "symbol": "00886",
       "name": "永豐美國科技",
+      "kind": "清倉",
+      "quantityChange": "-100",
+      "review": "清倉撤掉了這個美國科技 ETF 的直接部位，但美股個股仍以科技為主，不能視為整體科技曝險同步消失。值得從跨市場角度檢視重疊持股。",
+      "from": "2026-12-28",
+      "thought": "因為持股水位已經大於建議水位，故先調節"
+    },
+    {
+      "market": "TW",
+      "to": "2026-12-29",
+      "symbol": "00960",
+      "name": "野村全球航運龍頭",
       "kind": "減碼",
-      "quantityChange": "-73",
-      "review": "減碼後仍持有這檔美國科技 ETF。由於美股帳戶仍有多檔大型科技股，這筆調整可視為檢視重疊曝險的契機，但不能單靠股數判定整體科技配置已下降。",
-      "from": "2026-12-25",
-      "thought": "因為持股水位已超過建議水位，所以先減碼"
+      "quantityChange": "-583",
+      "review": "航運 ETF 的股數明顯縮減，目前仍占台股持倉約 4.3%。保留部分產業布局的同時，應留意航運景氣循環對剩餘部位的影響。",
+      "from": "2026-12-28",
+      "thought": "因為持股水位已經大於建議水位，故先調節"
     },
     {
       "market": "US",
-      "to": "2026-12-28",
+      "to": "2026-12-29",
       "symbol": "AAPL",
       "name": "Apple Inc",
       "kind": "加碼",
-      "quantityChange": "0.29069",
-      "review": "加碼後約占美股持倉的 2.9%，目前不是組合中的主要集中來源。相較其他大型科技股，Apple 的消費電子與服務業務有所不同，但仍會受科技股整體估值波動影響。",
-      "from": "2026-12-25",
-      "thought": ""
+      "quantityChange": "0.29121",
+      "review": "這次加碼後仍不是美股最大的部位，但與其他大型科技股存在共同市場風險。觀察消費電子需求與既有科技配置的重疊程度，比單次買入幅度重要。",
+      "from": "2026-12-28",
+      "thought": "價值區 買進"
     },
     {
       "market": "US",
-      "to": "2026-12-28",
+      "to": "2026-12-29",
       "symbol": "AMZN",
       "name": "Amazon.com Inc",
-      "kind": "減碼",
-      "quantityChange": "-0.73697",
-      "review": "股數減少約三分之二，本期異動較具實質性，剩餘部位約占美股持倉 0.4%。不過仍持有 Microsoft、Alphabet 等雲端業務相關公司，不能將這次減碼等同於退出雲端題材。",
-      "from": "2026-12-25",
-      "thought": ""
+      "kind": "加碼",
+      "quantityChange": "0.00177",
+      "review": "本期淨增股數極小，反映的是期末持倉差異而非完整買賣流水。部位目前不大，短期對組合影響有限，仍需留意雲端業務與其他科技股的共同風險。",
+      "from": "2026-12-28",
+      "thought": "因今日需調節8.4萬才能滿足100鎂戰法，故先調節，另因在價值區所以再買回"
     },
     {
       "market": "US",
-      "to": "2026-12-28",
+      "to": "2026-12-29",
       "symbol": "AVGO",
       "name": "Broadcom Inc",
-      "kind": "加碼",
-      "quantityChange": "0.00055",
-      "review": "本次增持幅度極小，現有部位仍偏低，對組合配置的影響不宜過度解讀。",
-      "from": "2026-12-25",
-      "thought": ""
+      "kind": "減碼",
+      "quantityChange": "-0.00389",
+      "review": "本期僅小幅淨減，期末仍保留少量部位。由於組合已有多檔半導體與科技標的，這次微幅調節不足以單獨判斷產業集中度有何變化。",
+      "from": "2026-12-28",
+      "thought": "因今日需調節8.4萬才能滿足100鎂戰法，故先調節，另因在價值區所以再買回"
     },
     {
       "market": "US",
-      "to": "2026-12-28",
+      "to": "2026-12-29",
+      "symbol": "BRK/B",
+      "name": "Berkshire Hathaway Inc",
+      "kind": "清倉",
+      "quantityChange": "-0.52146",
+      "review": "清倉移除了 Berkshire 這個跨產業配置管道。相較於其他大型科技股，原部位的風險來源有所不同，應從整體組合的多元性觀察這次變化。",
+      "from": "2026-12-28",
+      "thought": "因今日需調節8.4萬才能滿足100鎂戰法，故先調節"
+    },
+    {
+      "market": "US",
+      "to": "2026-12-29",
+      "symbol": "CVX",
+      "name": "Chevron Corp",
+      "kind": "清倉",
+      "quantityChange": "-0.45516",
+      "review": "清倉減少了 Chevron 的直接配置，但組合仍持有其他能源股。原油價格與產業景氣仍可能影響整體報酬，不宜把單檔清倉視為全面退出能源。",
+      "from": "2026-12-28",
+      "thought": "因今日需調節8.4萬才能滿足100鎂戰法，故先調節"
+    },
+    {
+      "market": "US",
+      "to": "2026-12-29",
       "symbol": "GOOGL",
       "name": "Alphabet Inc",
       "kind": "加碼",
-      "quantityChange": "0.3461",
-      "review": "本期增加股數，而 Alphabet 目前已是美股第二大持倉。其廣告與雲端收入來源雖不同，但與 Meta、Microsoft 的部分業務及市場風險重疊，應合併觀察，而非只看單一公司。",
-      "from": "2026-12-25",
-      "thought": ""
+      "quantityChange": "0.34778",
+      "review": "加碼後約占美股持倉 14.7%，已是組合核心之一。除了個別估值，也值得注意廣告、雲端及 AI 投資與其他大型科技持股的共同風險。",
+      "from": "2026-12-28",
+      "thought": "價值區 買進"
     },
     {
       "market": "US",
-      "to": "2026-12-28",
+      "to": "2026-12-29",
+      "symbol": "ISRG",
+      "name": "Intuitive Surgical Inc",
+      "kind": "清倉",
+      "quantityChange": "-2.4989",
+      "review": "清倉移除手術機器人這項醫療科技配置，其他醫療持股仍然存在。醫療產品類型分布因而改變，需留意是否更依賴少數醫藥企業。",
+      "from": "2026-12-28",
+      "thought": "因今日需調節8.4萬才能滿足100鎂戰法，故先調節"
+    },
+    {
+      "market": "US",
+      "to": "2026-12-29",
+      "symbol": "JPM",
+      "name": "JPMorgan Chase & Co",
+      "kind": "清倉",
+      "quantityChange": "-0.31329",
+      "review": "清倉移除大型銀行的直接持股，與本期其他金融及支付標的退出一併觀察較有意義。仍有台股金融 ETF，不代表整體資產已完全脫離金融業。",
+      "from": "2026-12-28",
+      "thought": "因今日需調節8.4萬才能滿足100鎂戰法，故先調節"
+    },
+    {
+      "market": "US",
+      "to": "2026-12-29",
       "symbol": "LLY",
       "name": "Eli Lilly & Co",
       "kind": "加碼",
-      "quantityChange": "0.07435",
-      "review": "醫藥持倉有助於降低組合過度依賴科技產業的情形，但 Eli Lilly 本身已占美股持倉 6.4%。此次加碼值得留意單一藥廠的產品與競爭風險，而非把不同產業直接視為低風險。",
-      "from": "2026-12-25",
-      "thought": ""
+      "quantityChange": "0.07446",
+      "review": "加碼後在美股持倉中約占 7.3%，並非微不足道的部位。醫療股可提供不同於科技的風險來源，但單一藥廠仍需留意產品及研發集中風險。",
+      "from": "2026-12-28",
+      "thought": "價值區 買進"
     },
     {
       "market": "US",
-      "to": "2026-12-28",
+      "to": "2026-12-29",
       "symbol": "META",
       "name": "Meta Platforms Inc",
       "kind": "加碼",
-      "quantityChange": "0.13716",
-      "review": "股數較上期增加約一半，但目前只占美股持倉 1.2%，仍屬較小的部位。需區分增持幅度與實際資金占比，並留意與 Alphabet 共同承受的數位廣告市場波動。",
-      "from": "2026-12-25",
-      "thought": ""
+      "quantityChange": "0.13744",
+      "review": "加碼後的部位相對不大，但與 Alphabet 共享部分廣告景氣風險。若持續配置大型平台股，應從整體廣告與科技曝險觀察其分散效果。",
+      "from": "2026-12-28",
+      "thought": "價值區 買進"
     },
     {
       "market": "US",
-      "to": "2026-12-28",
+      "to": "2026-12-29",
       "symbol": "MSFT",
       "name": "Microsoft Corp",
       "kind": "加碼",
-      "quantityChange": "0.2149",
-      "review": "Microsoft 已是美股核心持倉之一，本次再增加股數。除了企業軟體本身的風險，雲端與 AI 投資週期也可能使它與其他科技持股同步波動，不能只按公司數量判斷分散程度。",
-      "from": "2026-12-25",
-      "thought": ""
+      "quantityChange": "0.21623",
+      "review": "加碼後約占美股持倉 12.3%，與 Alphabet、NVIDIA 都屬核心配置。應注意雲端與 AI 投資週期可能同時影響多檔持股，不能只看單檔估值。",
+      "from": "2026-12-28",
+      "thought": "價值區 買進"
     },
     {
       "market": "US",
-      "to": "2026-12-28",
+      "to": "2026-12-29",
       "symbol": "NVDA",
       "name": "NVIDIA Corp",
       "kind": "加碼",
-      "quantityChange": "0.71392",
-      "review": "NVIDIA 目前是美股第一大持倉，與 AMD、TSM 合計已占美股持倉 32.7%。這次加碼最值得關注的是相關產業景氣逆轉時的共同波動，而不是目前帳面損益。",
-      "from": "2026-12-25",
-      "thought": ""
+      "quantityChange": "0.70422",
+      "review": "加碼後約占美股持倉 16.9%，仍是最大單一持股。公司風險之外，已有多檔晶片相關部位，半導體景氣與 AI 資本支出變化值得持續留意。",
+      "from": "2026-12-28",
+      "thought": "價值區 買進"
     },
     {
       "market": "US",
-      "to": "2026-12-28",
+      "to": "2026-12-29",
+      "symbol": "PANW",
+      "name": "Palo Alto Networks Inc",
+      "kind": "清倉",
+      "quantityChange": "-0.63919",
+      "review": "清倉移除了直接的資安股部位，但台股仍有資安 ETF。產業參與管道改變，不等於完全放棄資安主題，整體曝險需納入 ETF 才能判斷。",
+      "from": "2026-12-28",
+      "thought": "因今日需調節8.4萬才能滿足100鎂戰法，故先調節"
+    },
+    {
+      "market": "US",
+      "to": "2026-12-29",
       "symbol": "SPCX",
       "name": "Space Exploration Technologies",
       "kind": "加碼",
-      "quantityChange": "0.65308",
-      "review": "股數增加約三分之一，現有部位占美股持倉 1.6%，暫非主要集中來源。太空產業與雲端、晶片的業務性質不同，但仍須保留對成長型資產估值及資本需求風險的認識。",
-      "from": "2026-12-25",
-      "thought": ""
+      "quantityChange": "0.63743",
+      "review": "加碼後約占美股持倉 2.2%，目前比核心科技股小。具較集中於單一主題的特性，後續若持續加碼，值得留意波動與配置上限。",
+      "from": "2026-12-28",
+      "thought": "價值區 買進"
+    },
+    {
+      "market": "US",
+      "to": "2026-12-29",
+      "symbol": "V",
+      "name": "Visa Inc",
+      "kind": "清倉",
+      "quantityChange": "-0.46769",
+      "review": "清倉使支付網路產業的直接配置減少，與銀行股退出同時發生。這次調整可能改變金融相關部位的組成，但不宜從股數推算整體資金流向。",
+      "from": "2026-12-28",
+      "thought": "因今日需調節8.4萬才能滿足100鎂戰法，故先調節"
+    },
+    {
+      "market": "US",
+      "to": "2026-12-29",
+      "symbol": "XOM",
+      "name": "ExxonMobil Holdings Corp",
+      "kind": "清倉",
+      "quantityChange": "-1.32505",
+      "review": "與 Chevron 同期清倉，能源組合少了兩家大型綜合油企，但仍持有其他能源公司。值得觀察剩餘部位的營運環節與原油價格敏感度。",
+      "from": "2026-12-28",
+      "thought": "因今日需調節8.4萬才能滿足100鎂戰法，故先調節"
     }
   ],
-  "cycleDate": "2026-12-28",
-  "sourceChangeId": "522e92f7ed82e24db2539c646082e761b98546ce20462e8ac9fdfd4b37c2268b",
+  "cycleDate": "2026-12-29",
+  "sourceChangeId": "6d63f84c9f956ff773d1bf3c64933492ddc39cdc556b9d0a31d592733e4267b4",
   "acknowledgedCycles": [
     {
-      "cycleDate": "2026-12-28",
-      "changeId": "522e92f7ed82e24db2539c646082e761b98546ce20462e8ac9fdfd4b37c2268b"
+      "cycleDate": "2026-12-29",
+      "changeId": "6d63f84c9f956ff773d1bf3c64933492ddc39cdc556b9d0a31d592733e4267b4"
     }
   ],
-  "sourceRelease": "17725e7cac9141359e8ea5df6e7a014b",
-  "publishedOn": "2026-12-29",
+  "sourceRelease": "4d821c6be6eb4f30821e3ea9a15c328a",
+  "publishedOn": "2026-12-30",
   "sourceSnapshot": {
     "state": "ready",
-    "releaseId": "17725e7cac9141359e8ea5df6e7a014b",
+    "releaseId": "4d821c6be6eb4f30821e3ea9a15c328a",
     "groups": [
       {
         "market": "TW",
-        "from": "2026-12-25",
-        "to": "2026-12-28"
+        "from": "2026-12-28",
+        "to": "2026-12-29"
       },
       {
         "market": "US",
-        "from": "2026-12-25",
-        "to": "2026-12-28"
+        "from": "2026-12-28",
+        "to": "2026-12-29"
       }
     ],
     "rows": [
       {
         "market": "TW",
-        "from": "2026-12-25",
-        "to": "2026-12-28",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
+        "symbol": "00961",
+        "name": "FT臺灣永續高息",
+        "kind": "清倉",
+        "quantityChange": "-65"
+      },
+      {
+        "market": "TW",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
         "symbol": "00886",
         "name": "永豐美國科技",
+        "kind": "清倉",
+        "quantityChange": "-100"
+      },
+      {
+        "market": "TW",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
+        "symbol": "00960",
+        "name": "野村全球航運龍頭",
         "kind": "減碼",
-        "quantityChange": "-73"
+        "quantityChange": "-583"
       },
       {
         "market": "US",
-        "from": "2026-12-25",
-        "to": "2026-12-28",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
         "symbol": "AAPL",
         "name": "Apple Inc",
         "kind": "加碼",
-        "quantityChange": "0.29069"
+        "quantityChange": "0.29121"
       },
       {
         "market": "US",
-        "from": "2026-12-25",
-        "to": "2026-12-28",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
         "symbol": "AMZN",
         "name": "Amazon.com Inc",
-        "kind": "減碼",
-        "quantityChange": "-0.73697"
+        "kind": "加碼",
+        "quantityChange": "0.00177"
       },
       {
         "market": "US",
-        "from": "2026-12-25",
-        "to": "2026-12-28",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
         "symbol": "AVGO",
         "name": "Broadcom Inc",
-        "kind": "加碼",
-        "quantityChange": "0.00055"
+        "kind": "減碼",
+        "quantityChange": "-0.00389"
       },
       {
         "market": "US",
-        "from": "2026-12-25",
-        "to": "2026-12-28",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
+        "symbol": "BRK/B",
+        "name": "Berkshire Hathaway Inc",
+        "kind": "清倉",
+        "quantityChange": "-0.52146"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
+        "symbol": "CVX",
+        "name": "Chevron Corp",
+        "kind": "清倉",
+        "quantityChange": "-0.45516"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
         "symbol": "GOOGL",
         "name": "Alphabet Inc",
         "kind": "加碼",
-        "quantityChange": "0.3461"
+        "quantityChange": "0.34778"
       },
       {
         "market": "US",
-        "from": "2026-12-25",
-        "to": "2026-12-28",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
+        "symbol": "ISRG",
+        "name": "Intuitive Surgical Inc",
+        "kind": "清倉",
+        "quantityChange": "-2.4989"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
+        "symbol": "JPM",
+        "name": "JPMorgan Chase & Co",
+        "kind": "清倉",
+        "quantityChange": "-0.31329"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
         "symbol": "LLY",
         "name": "Eli Lilly & Co",
         "kind": "加碼",
-        "quantityChange": "0.07435"
+        "quantityChange": "0.07446"
       },
       {
         "market": "US",
-        "from": "2026-12-25",
-        "to": "2026-12-28",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
         "symbol": "META",
         "name": "Meta Platforms Inc",
         "kind": "加碼",
-        "quantityChange": "0.13716"
+        "quantityChange": "0.13744"
       },
       {
         "market": "US",
-        "from": "2026-12-25",
-        "to": "2026-12-28",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
         "symbol": "MSFT",
         "name": "Microsoft Corp",
         "kind": "加碼",
-        "quantityChange": "0.2149"
+        "quantityChange": "0.21623"
       },
       {
         "market": "US",
-        "from": "2026-12-25",
-        "to": "2026-12-28",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
         "symbol": "NVDA",
         "name": "NVIDIA Corp",
         "kind": "加碼",
-        "quantityChange": "0.71392"
+        "quantityChange": "0.70422"
       },
       {
         "market": "US",
-        "from": "2026-12-25",
-        "to": "2026-12-28",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
+        "symbol": "PANW",
+        "name": "Palo Alto Networks Inc",
+        "kind": "清倉",
+        "quantityChange": "-0.63919"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
         "symbol": "SPCX",
         "name": "Space Exploration Technologies",
         "kind": "加碼",
-        "quantityChange": "0.65308"
+        "quantityChange": "0.63743"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
+        "symbol": "V",
+        "name": "Visa Inc",
+        "kind": "清倉",
+        "quantityChange": "-0.46769"
+      },
+      {
+        "market": "US",
+        "from": "2026-12-28",
+        "to": "2026-12-29",
+        "symbol": "XOM",
+        "name": "ExxonMobil Holdings Corp",
+        "kind": "清倉",
+        "quantityChange": "-1.32505"
       }
     ],
     "verifiedCycle": true,
     "complete": true,
-    "cycleDate": "2026-12-28",
-    "changeId": "522e92f7ed82e24db2539c646082e761b98546ce20462e8ac9fdfd4b37c2268b",
-    "publishedAt": "2026-12-29T01:16:10.567200+00:00",
-    "completedAt": "2026-12-28T21:00:00+00:00",
+    "cycleDate": "2026-12-29",
+    "changeId": "6d63f84c9f956ff773d1bf3c64933492ddc39cdc556b9d0a31d592733e4267b4",
+    "publishedAt": "2026-12-29T23:19:26.002620+00:00",
+    "completedAt": "2026-12-29T21:00:00+00:00",
     "markets": [
       {
         "market": "TW",
-        "sessionDate": "2026-12-28",
+        "sessionDate": "2026-12-29",
         "isOpen": true,
         "snapshotDate": null,
-        "intervalFrom": "2026-12-25",
-        "intervalTo": "2026-12-28",
+        "intervalFrom": "2026-12-28",
+        "intervalTo": "2026-12-29",
         "dateBasis": "owner-labelled-cycle"
       },
       {
         "market": "US",
-        "sessionDate": "2026-12-28",
+        "sessionDate": "2026-12-29",
         "isOpen": true,
         "snapshotDate": null,
-        "intervalFrom": "2026-12-25",
-        "intervalTo": "2026-12-28",
+        "intervalFrom": "2026-12-28",
+        "intervalTo": "2026-12-29",
         "dateBasis": "owner-labelled-cycle"
       }
     ]
